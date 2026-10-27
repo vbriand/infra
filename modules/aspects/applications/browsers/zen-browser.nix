@@ -120,6 +120,8 @@
                 "services.sync.engine.workspaces" = true;
                 "zen.pinned-tab-manager.restore-pinned-tabs-to-pinned-url" = true;
                 "zen.view.compact.enable-at-startup" = true;
+                "zen.view.compact.hide-tabbar" = true;
+                "zen.view.compact.hide-toolbar" = false;
                 "zen.welcome-screen.seen" = true;
                 "zen.workspaces.container-specific-essentials-enabled" = true;
                 "zen.workspaces.continue-where-left-off" = true;
