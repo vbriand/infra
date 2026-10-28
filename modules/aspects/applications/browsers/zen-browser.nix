@@ -158,7 +158,7 @@
                 force = true;
                 default = "google";
                 engines = {
-                  areweanticheatyet = {
+                  "Are We Anti-Cheat Yet?" = {
                     name = "Are We Anti-Cheat Yet?";
                     icon = "https://areweanticheatyet.com/icon.webp";
                     definedAliases = [ "@ac" ];
@@ -168,7 +168,7 @@
                       }
                     ];
                   };
-                  wordreference-enfr = {
+                  "WordReference (EN to FR)" = {
                     name = "WordReference (EN to FR)";
                     icon = "https://www.wordreference.com/favicon.ico";
                     definedAliases = [ "@enfr" ];
@@ -178,7 +178,7 @@
                       }
                     ];
                   };
-                  wordreference-fren = {
+                  "WordReference (FR to EN)" = {
                     name = "WordReference (FR to EN)";
                     icon = "https://www.wordreference.com/favicon.ico";
                     definedAliases = [ "@fren" ];
@@ -188,7 +188,7 @@
                       }
                     ];
                   };
-                  howlongtobeat = {
+                  "How Long To Beat" = {
                     name = "How Long To Beat";
                     icon = "https://howlongtobeat.com/img/icons/favicon-96x96.png";
                     definedAliases = [ "@hltb" ];
@@ -198,7 +198,7 @@
                       }
                     ];
                   };
-                  home-manager = {
+                  "Home Manager" = {
                     name = "Home Manager";
                     icon = "https://mynixos.com/favicon-32x32.png";
                     definedAliases = [ "@hm" ];
@@ -208,7 +208,7 @@
                       }
                     ];
                   };
-                  nixos-packages = {
+                  "NixOS packages" = {
                     name = "NixOS packages";
                     icon = "https://nixos.org/favicon.ico";
                     definedAliases = [ "@np" ];
@@ -218,7 +218,7 @@
                       }
                     ];
                   };
-                  nixos-options = {
+                  "NixOS options" = {
                     name = "NixOS options";
                     icon = "https://nixos.org/favicon.ico";
                     definedAliases = [ "@no" ];
@@ -228,7 +228,7 @@
                       }
                     ];
                   };
-                  nixos-wiki = {
+                  "NixOS wiki" = {
                     name = "NixOS wiki";
                     icon = "https://nixos.org/favicon.ico";
                     definedAliases = [ "@nw" ];
@@ -248,7 +248,7 @@
                       }
                     ];
                   };
-                  pcgamingwiki = {
+                  "PCGamingWiki" = {
                     name = "PCGamingWiki";
                     icon = "https://static.pcgamingwiki.com/favicons/pcgamingwiki.png";
                     definedAliases = [ "@pc" ];
@@ -258,7 +258,7 @@
                       }
                     ];
                   };
-                  protondb = {
+                  "ProtonDB" = {
                     name = "ProtonDB";
                     icon = "https://www.protondb.com/sites/protondb/images/site-logo.svg";
                     definedAliases = [ "@pdb" ];
@@ -268,7 +268,7 @@
                       }
                     ];
                   };
-                  universal-hint-system = {
+                  "Universal Hint System" = {
                     name = "Universal Hint System";
                     icon = "https://static.uhs-hints.com/images/crystal-ball-transparent-16.png";
                     definedAliases = [ "@uhs" ];
@@ -278,7 +278,7 @@
                       }
                     ];
                   };
-                  wikipedia-en = {
+                  "Wikipedia (EN)" = {
                     name = "Wikipedia EN";
                     icon = "https://wikipedia.org/static/favicon/wikipedia.ico";
                     definedAliases = [ "@w" ];
@@ -288,7 +288,7 @@
                       }
                     ];
                   };
-                  wikipedia-fr = {
+                  "Wikipedia (FR)" = {
                     name = "Wikipedia FR";
                     icon = "https://wikipedia.org/static/favicon/wikipedia.ico";
                     definedAliases = [ "@wfr" ];
@@ -298,7 +298,7 @@
                       }
                     ];
                   };
-                  youtube = {
+                  "Youtube" = {
                     name = "Youtube";
                     icon = "https://www.youtube.com/s/desktop/33ae93e9/img/logos/favicon.ico";
                     definedAliases = [ "@yt" ];
