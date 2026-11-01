@@ -1,0 +1,15 @@
+{
+    "options": {
+        "Sort Fast Travel Stations": true,
+        "Sort Fix Auto-Mission Select": true
+    },
+    "keybinds": {
+        "Save Position": null,
+        "Restore Position": null,
+        "Quit Without Saving": null,
+        "Toggle Ghost Mode": null,
+        "Toggle HLQ Noclip": null,
+        "Make me overpowered": null
+    },
+    "enabled": true
+}

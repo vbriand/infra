@@ -1,0 +1,9 @@
+{
+    "options": {
+        "Show Message": true
+    },
+    "keybinds": {
+        "Purchase Ammo": "B"
+    },
+    "enabled": true
+}
