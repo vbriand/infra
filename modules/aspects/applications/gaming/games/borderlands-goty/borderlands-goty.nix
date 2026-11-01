@@ -51,6 +51,7 @@
         };
       };
       dllOverrides.dsound = "n,b";
+      wrappers = [ "gamemoderun" ];
       args = [
         "-nostartupmovies"
         "-nosplash"
