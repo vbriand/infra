@@ -52,12 +52,12 @@
             format = "ini";
             content = {
               "Engine.GameEngine" = {
-                bSmoothFrameRate = "True";
+                bSmoothFrameRate = true;
                 MinSmoothedFrameRate = 22;
                 MaxSmoothedFrameRate = 165;
               };
               SystemSettings = {
-                Fullscreen = "True";
+                Fullscreen = true;
                 MaxShadowResolution = 4096;
                 ResX = 3440;
                 ResY = 1440;
@@ -68,7 +68,7 @@
             format = "ini";
             content = {
               "Engine.Console".ConsoleKey = "F9";
-              "Engine.PlayerInput".bEnableMouseSmoothing = "False";
+              "Engine.PlayerInput".bEnableMouseSmoothing = false;
             };
           };
         };
