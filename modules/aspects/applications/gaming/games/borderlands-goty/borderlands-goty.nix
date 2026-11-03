@@ -56,6 +56,7 @@
                 MinSmoothedFrameRate = 22;
                 MaxSmoothedFrameRate = 165;
               };
+              VoIP.bHasVoiceEnabled = false;
               SystemSettings = {
                 Fullscreen = true;
                 MaxShadowResolution = 4096;
