@@ -159,7 +159,6 @@
                 default = "google";
                 engines = {
                   "Are We Anti-Cheat Yet?" = {
-                    name = "Are We Anti-Cheat Yet?";
                     icon = "https://areweanticheatyet.com/icon.webp";
                     definedAliases = [ "@ac" ];
                     urls = [
@@ -169,7 +168,6 @@
                     ];
                   };
                   "WordReference (EN to FR)" = {
-                    name = "WordReference (EN to FR)";
                     icon = "https://www.wordreference.com/favicon.ico";
                     definedAliases = [ "@enfr" ];
                     urls = [
@@ -179,7 +177,6 @@
                     ];
                   };
                   "WordReference (FR to EN)" = {
-                    name = "WordReference (FR to EN)";
                     icon = "https://www.wordreference.com/favicon.ico";
                     definedAliases = [ "@fren" ];
                     urls = [
@@ -189,7 +186,6 @@
                     ];
                   };
                   "How Long To Beat" = {
-                    name = "How Long To Beat";
                     icon = "https://howlongtobeat.com/img/icons/favicon-96x96.png";
                     definedAliases = [ "@hltb" ];
                     urls = [
@@ -199,7 +195,6 @@
                     ];
                   };
                   "Home Manager" = {
-                    name = "Home Manager";
                     icon = "https://mynixos.com/favicon-32x32.png";
                     definedAliases = [ "@hm" ];
                     urls = [
@@ -219,7 +214,6 @@
                     ];
                   };
                   "NixOS options" = {
-                    name = "NixOS options";
                     icon = "https://nixos.org/favicon.ico";
                     definedAliases = [ "@no" ];
                     urls = [
@@ -229,7 +223,6 @@
                     ];
                   };
                   "NixOS wiki" = {
-                    name = "NixOS wiki";
                     icon = "https://nixos.org/favicon.ico";
                     definedAliases = [ "@nw" ];
                     urls = [
@@ -239,7 +232,6 @@
                     ];
                   };
                   "Nixpkgs tracker" = {
-                    name = "Nixpkgs tracker";
                     icon = "https://nixos.org/favicon.ico";
                     definedAliases = [ "@npr" ];
                     urls = [
@@ -259,7 +251,6 @@
                     ];
                   };
                   "ProtonDB" = {
-                    name = "ProtonDB";
                     icon = "https://www.protondb.com/sites/protondb/images/site-logo.svg";
                     definedAliases = [ "@pdb" ];
                     urls = [
@@ -279,7 +270,6 @@
                     ];
                   };
                   "Wikipedia (EN)" = {
-                    name = "Wikipedia EN";
                     icon = "https://wikipedia.org/static/favicon/wikipedia.ico";
                     definedAliases = [ "@w" ];
                     urls = [
@@ -289,7 +279,6 @@
                     ];
                   };
                   "Wikipedia (FR)" = {
-                    name = "Wikipedia FR";
                     icon = "https://wikipedia.org/static/favicon/wikipedia.ico";
                     definedAliases = [ "@wfr" ];
                     urls = [
@@ -299,7 +288,6 @@
                     ];
                   };
                   "Youtube" = {
-                    name = "Youtube";
                     icon = "https://www.youtube.com/s/desktop/33ae93e9/img/logos/favicon.ico";
                     definedAliases = [ "@yt" ];
                     urls = [
