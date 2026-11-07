@@ -68,9 +68,32 @@ in
                 hash = "sha256-il+xr1HjmpNhP8vF/5vIpHy15nXle4Eb59mQdMJhttw=";
                 stripRoot = false;
               })
+              (pkgs.fetchzip {
+                url = "https://github.com/lorenfa99/psychonauts-collectible-scout/releases/download/v0.2.2/CollectibleScout-0.2.2.zip";
+                hash = "sha256-QyCqyqA/pXBWDMhpvVImWMVSXcScBO6bLFBJFMO3kao=";
+                stripRoot = false;
+                postFetch = ''
+                  mv "$out/CollectibleScout/astralathe_lua.lua" "$TMPDIR/"
+                  rm -rf "$out"
+                  mkdir "$out"
+                  mv "$TMPDIR/astralathe_lua.lua" "$out/"
+                '';
+              })
             ];
           };
-          "ModResource".source = config.lib.file.mkOutOfStoreSymlink "${modsDir}/extracted/shibanauts-hd-mod";
+          "ModResource/Shibanauts HD Mod".source =
+            config.lib.file.mkOutOfStoreSymlink "${modsDir}/extracted/shibanauts-hd-mod/Shibanauts HD Mod";
+          "ModResource/Collectible Scout".source = pkgs.fetchzip {
+            url = "https://github.com/lorenfa99/psychonauts-collectible-scout/releases/download/v0.2.2/CollectibleScout-0.2.2.zip";
+            hash = "sha256-mlWYnaX691FjXRIUF6NmBnke6thcSJ0eYXprLPL6SAY=";
+            stripRoot = false;
+            postFetch = ''
+              rm "$out/CollectibleScout/astralathe_lua.lua"
+              mv "$out/CollectibleScout" "$TMPDIR/cs"
+              rm -rf "$out"
+              mv "$TMPDIR/cs" "$out"
+            '';
+          };
           "AudioSettings.ini".text = ''
             [AudioSettings]
             MasterVolume=1.000000
