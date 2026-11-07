@@ -8,7 +8,7 @@ in
     home.activation.extractPsychonautsShibanautsHdMod = config.lib.dag.entryAfter [ "writeBoundary" ] ''
       extracted="${modsDir}/extracted/shibanauts-hd-mod"
       if [ ! -f "$extracted/.done" ]; then
-        zipfile="${modsDir}/Shibanauts HD Mod 21 6 2026-09-10T06-56Z tCH1DH9zc.7z"
+        zipfile="${modsDir}/Shibanauts HD Mod 21 8 2026-10-16T08-54Z KAN9XNOM7.7z"
         run mkdir -p "$extracted"
         run ${lib.getExe pkgs.p7zip} x "$zipfile" -o"$extracted" -y
         run touch "$extracted/.done"
