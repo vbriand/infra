@@ -79,6 +79,11 @@
             widgets = [ "org.kde.plasma.icontasks" ];
           }
         ];
+        kwin = {
+          effects = {
+            shakeCursor.enable = false;
+          };
+        };
         configFile."kwinrc".Wayland = {
           "InputMethod" = {
             shellExpand = true;
