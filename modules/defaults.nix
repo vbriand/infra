@@ -38,6 +38,9 @@
 
   den.default.includes = [ den.batteries.hostname ];
 
+  # Hosts accept what users address to them via `provides.<host>` / `provides.to-hosts` (den #694).
+  den.schema.host.includes = [ den.batteries.mutual-provider ];
+
   den.default.nixos.networking.networkmanager.enable = true;
   den.default.nixos.time.timeZone = "Europe/Paris";
 
