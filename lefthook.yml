@@ -1,0 +1,7 @@
+# Installed by entering `nix develop` (or run `nix develop -c lefthook install`).
+pre-commit:
+  commands:
+    # Formatting and evaluation of every host and home, on the staged tree only.
+    flake-check:
+      glob: "*.{nix,lock,sh}"
+      run: nix run .#check-staged
