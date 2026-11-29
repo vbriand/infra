@@ -10,7 +10,6 @@
       den.batteries.define-user
       den.batteries.primary-user
       den.aspects.applications.shells.fish
-      den.aspects.applications.gaming
       den.aspects.applications.terminals.ghostty
       den.aspects.nh
       den.aspects.applications.media.kodi
@@ -56,6 +55,7 @@
       includes = with den.aspects; [
         hardware.audio.effects
         dev-tools.valou._
+        applications.gaming
         applications.gaming.ludusavi.daily-backup
         desktops.plasma
       ];
