@@ -15,9 +15,6 @@
         };
       };
       dllOverrides.winhttp = "n,b";
-      wrappers = [
-        "gamemoderun"
-      ];
     };
   };
 }

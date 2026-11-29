@@ -31,9 +31,6 @@
         };
         # Needed for V-Patch
         dllOverrides.dinput8 = "n,b";
-        wrappers = [
-          "gamemoderun"
-        ];
         args = [
           "-res"
           (toString home.host.display.width)

@@ -1,6 +1,7 @@
 { lib, ... }:
 {
-  # Builds a Steam `wrappers` list that runs a game under gamescope, then gamemode.
+  # Builds the gamescope part of a Steam `wrappers` list, ending with `--`
+  # (GameMode is appended for every game by steam.nix).
   #   output: gamescope's output size (-W/-H), usually `home.host.display`
   #   render: the game's internal render size (-w/-h)
   #   flags:  any other gamescope flags, passed through as-is
@@ -23,8 +24,5 @@
     ++ lib.optionals (output != null) (size "-W" "-H" output)
     ++ lib.optionals (render != null) (size "-w" "-h" render)
     ++ flags
-    ++ [
-      "--"
-      "gamemoderun"
-    ];
+    ++ [ "--" ];
 }

@@ -77,6 +77,27 @@
     homeManager = { config, ... }: {
       imports = [
         inputs.steam-config-nix.homeModules.default
+        # Every Steam game runs under GameMode unless it sets `gamemode = false`.
+        # `mkAfter` keeps gamemoderun last, i.e. inside gamescope after its `--`.
+        {
+          options.programs.steam.config.apps = lib.mkOption {
+            type = lib.types.attrsOf (
+              lib.types.submoduleWith {
+                modules = [
+                  (
+                    { config, ... }:
+                    {
+                      options.gamemode = lib.mkEnableOption "GameMode for this game" // {
+                        default = true;
+                      };
+                      config.wrappers = lib.mkIf config.gamemode (lib.mkAfter [ "gamemoderun" ]);
+                    }
+                  )
+                ];
+              }
+            );
+          };
+        }
       ];
 
       # To find the internal name of a compatibility tool, one might manually
