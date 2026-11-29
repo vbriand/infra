@@ -3,6 +3,11 @@
 {
   # valou user at hogwarts host.
   den.hosts.x86_64-linux.hogwarts = {
+    display = {
+      width = 3440;
+      height = 1440;
+      refreshRate = 165;
+    };
     roles = [ "gaming" ];
     users = {
       valou = {

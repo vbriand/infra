@@ -3,7 +3,7 @@ let
   modsDir = "/mnt/games/mods/alan-wake";
 in
 {
-  den.aspects.applications.games.homeManager = { config, pkgs, ... }: {
+  den.aspects.applications.gaming.games.alan-wake.homeManager = { config, pkgs, ... }: {
     # https://www.nexusmods.com/alanwake/mods/12
     home.activation.extractAlanWakeCutscenes = config.lib.dag.entryAfter [ "writeBoundary" ] ''
       extracted="${modsDir}/extracted/remastered-cutscenes"

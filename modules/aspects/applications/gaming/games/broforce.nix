@@ -1,5 +1,5 @@
 {
-  den.aspects.applications.games.homeManager = { pkgs, ... }: {
+  den.aspects.applications.gaming.games.broforce.homeManager = { pkgs, ... }: {
     programs.steam.config.apps."274190" = {
       name = "Broforce";
       # The native Linux version is incompatible with the ultrawide fixes

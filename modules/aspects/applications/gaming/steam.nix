@@ -13,11 +13,20 @@
     };
   };
 
-  den.aspects.applications.gaming.steam = { user, ... }: {
+  # Wraps a list of game aspects so they only apply where Steam is present,
+  # e.g. `includes = whenSteam (with den.aspects.applications.gaming.games; [ sulfur ]);`
+  _module.args.whenSteam =
+    games:
+    den.lib.policy.when ({ hasAspect, ... }: hasAspect den.aspects.applications.gaming.steam) (
+      map den.lib.policy.include games
+    );
+
+  den.aspects.applications.gaming.steam = {
     includes = [
       den.aspects.applications.gaming.boilr
-      den.aspects.applications.games
     ];
+
+    user.extraGroups = [ "gamemode" ];
 
     nixos = { pkgs, ... }: {
       nixpkgs.overlays = [ inputs.millennium.overlays.default ];
@@ -57,8 +66,6 @@
           };
         };
       };
-
-      users.users.${user.userName}.extraGroups = [ "gamemode" ];
 
       environment = {
         systemPackages = with pkgs; [
