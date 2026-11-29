@@ -1,0 +1,21 @@
+# Coding standards
+
+Conventions to check in review. Formatting and evaluation are already enforced by `nix flake check` and the pre-commit hook, and commit messages (Conventional Commits, lines of at most 72 characters) by commitlint in the commit-msg hook and CI, so they're not listed here.
+
+## Aspects
+
+- **Content a user adds to a host goes under `provides.<host>`** (or `provides.to-hosts`), not directly on the user. Hosts only receive it that way; see `docs/den-gotchas.md`.
+- **Per-host choices live on the user's `provides.<host>`**: which games, desktop and gaming stack valou gets on hogwarts. A user's base aspect holds what follows them to every host.
+- **Hardware facts live on the host entity** in `modules/hosts/hosts.nix`, for example `display = { width; height; refreshRate; }`. Aspects read them, through `home.host` in standalone homes, rather than hardcoding values like `3440`. A value derived from a fact is computed from it, for example a render size of `2 * display.width`.
+- **Nested aspects match their folder path**: `modules/aspects/applications/gaming/games/sulfur.nix` defines `den.aspects.applications.gaming.games.sulfur`.
+
+## Games
+
+- **One aspect per game**, `applications.gaming.games.<slug>`, holding only that game's `programs.steam.config.apps.<id>` and its files. A game doesn't include `steam`, and there's no aspect bundling all games.
+- **Games are chosen per user and host**, in the user's games list (`modules/users/valou/games.nix`), wrapped in `whenSteam` so they only apply where Steam is present.
+- **GameMode is on by default**, from `steam.nix`. A game sets `gamemode = false;` only to opt out, and never lists `gamemoderun` itself.
+- **gamescope goes through `gamescopeWrapper`** (`modules/aspects/applications/gaming/gamescope.nix`): `output` is the host display, `render` is the game's internal size, and `flags` holds the rest.
+
+## Shared helpers
+
+- **Helpers that aren't aspects are flake-parts module arguments** (`_module.args.<name>`), defined next to what they serve: `dag` in `dendritic.nix`, `whenSteam` in `steam.nix`, `gamescopeWrapper` in `gamescope.nix`. A helper's name says what it returns.
