@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, gamescopeWrapper, ... }:
 let
   modsDir = "/mnt/games/mods/psychonauts";
 in
@@ -263,23 +263,21 @@ in
         dllOverrides.dsound = "n,b";
         # Needed for psycho fix
         dllOverrides.dinput8 = "n,b";
-        wrappers = [
-          (lib.getExe pkgs.gamescope)
-          "-W"
-          (toString home.host.display.width)
-          "-H"
-          (toString home.host.display.height)
-          "-w"
-          (toString (2 * home.host.display.width))
-          "-h"
-          (toString (2 * home.host.display.height))
-          "-r"
-          "60"
-          "-f"
-          "--force-grab-cursor"
-          "--"
-          "gamemoderun"
-        ];
+        wrappers = gamescopeWrapper {
+          inherit pkgs;
+          output = home.host.display;
+          # Supersampled at twice the display size
+          render = {
+            width = 2 * home.host.display.width;
+            height = 2 * home.host.display.height;
+          };
+          flags = [
+            "-r"
+            "60"
+            "-f"
+            "--force-grab-cursor"
+          ];
+        };
       };
     };
   };
