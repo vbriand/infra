@@ -1,8 +1,9 @@
 # Developer tooling for this repo:
-#   nix develop                          shell with gh, jq, nix-diff, nixfmt, lefthook
+#   nix develop                          shell with commitlint, gh, jq, nix-diff, nixfmt, lefthook
 #   nix fmt                              format every .nix file
 #   nix flake check                      formatting + evaluation of every host and home
 #   nix run .#compare-builds -- <ref>    compare every host and home build against a git ref
+#   nix run .#commitlint -- --from <ref> lint commit messages (the commit-msg hook and CI run it)
 { inputs, ... }:
 {
   perSystem =
@@ -10,6 +11,7 @@
       pkgs,
       lib,
       system,
+      self',
       ...
     }:
     let
@@ -38,6 +40,7 @@
 
       devShells.default = pkgs.mkShell {
         packages = with pkgs; [
+          self'.packages.commitlint
           gh
           jq
           lefthook
@@ -59,6 +62,32 @@
         ];
         text = builtins.readFile ./dev/compare-builds.sh;
       };
+
+      # Conventional Commits with 72-character lines, which GitHub shows unwrapped.
+      # The config lives in the store: commitlint can't resolve its bundled
+      # config-conventional by name from a config file in the repo.
+      packages.commitlint =
+        let
+          conventional = "${pkgs.commitlint}/lib/node_modules/@commitlint/root/@commitlint/config-conventional/lib/index.js";
+          config = pkgs.writeText "commitlint.config.mjs" ''
+            export default {
+              extends: ["${conventional}"],
+              rules: {
+                "header-max-length": [2, "always", 72],
+                "body-max-line-length": [2, "always", 72],
+                "footer-max-line-length": [2, "always", 72],
+                "scope-case": [2, "always", "kebab-case"],
+              },
+            };
+          '';
+        in
+        pkgs.writeShellApplication {
+          name = "commitlint";
+          runtimeInputs = [ pkgs.git ];
+          text = ''
+            exec ${lib.getExe pkgs.commitlint} --config ${config} "$@"
+          '';
+        };
 
       # Used by the lefthook pre-commit hook.
       packages.check-staged = pkgs.writeShellApplication {
