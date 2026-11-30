@@ -2,6 +2,10 @@
 
 This repo is built on den. Before writing or debugging aspects, query den's docs with Context7 (`/denful/den`) and read `docs/den-gotchas.md`, which covers the silent failures the docs don't mention. To check a refactor, run `nix run .#compare-builds -- <ref>`.
 
+## Dev shell
+
+`gh`, `nixfmt` and the other tools in `modules/dev.nix` are only on PATH inside the dev shell: run them as `nix develop -c <tool>`.
+
 ## Agent skills
 
 ### Issue tracker
