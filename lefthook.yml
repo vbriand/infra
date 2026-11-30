@@ -5,3 +5,9 @@ pre-commit:
     flake-check:
       glob: "*.{nix,lock,sh}"
       run: nix run .#check-staged
+
+commit-msg:
+  commands:
+    # Conventional Commits with 72-character lines; see packages.commitlint in modules/dev.nix.
+    commitlint:
+      run: nix run .#commitlint -- --edit {1}
