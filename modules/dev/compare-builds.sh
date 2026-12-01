@@ -57,7 +57,8 @@ while read -r target; do
     echo "$label: identical"
   else
     echo "$label: DIFFERS"
-    nix-diff --color never --skip-already-compared "$before" "$after" | cut -c1-160 | head -n 40
+    # head closes the pipe early; under pipefail the SIGPIPE would end the loop.
+    nix-diff --color never --skip-already-compared "$before" "$after" | cut -c1-160 | head -n 40 || true
     status=1
   fi
 done < <(targets "$root" | sort -u)
