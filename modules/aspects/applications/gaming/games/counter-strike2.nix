@@ -1,4 +1,4 @@
-{ gamescopeWrapper, ... }:
+{ lib, gamescopeWrapper, ... }:
 {
   den.aspects.applications.gaming.games.counter-strike2 = { home, ... }: {
     homeManager = { pkgs, ... }: {
@@ -9,7 +9,7 @@
           inherit pkgs;
           # Esports mode, or Native mode on a host without one; the
           # Display is switched by hand for now (see #4).
-          output = home.host.display.modes.esports or home.host.display.modes.native;
+          output = lib.defaultTo home.host.display.modes.native home.host.display.modes.esports;
           # 16:9 stretched to the output
           render = {
             width = 1920;

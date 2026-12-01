@@ -3,8 +3,7 @@
 {
   # valou user at hogwarts host.
   den.hosts.x86_64-linux.hogwarts = {
-    # Dell AW3926QW, a dual-mode panel. `modes.native` is required on every
-    # host's display; `modes.esports` is optional.
+    # Dell AW3926QW, a dual-mode panel (schema in display.nix).
     display = {
       connector = "DP-3";
       modes = {
