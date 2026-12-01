@@ -7,10 +7,13 @@
         env.ENABLE_LAYER_MESA_ANTI_LAG = "1";
         wrappers = gamescopeWrapper {
           inherit pkgs;
-          output = home.host.display;
+          # Esports mode, or Native mode on a host without one; the
+          # Display is switched by hand for now (see #4).
+          output = home.host.display.modes.esports or home.host.display.modes.native;
+          # 16:9 stretched to the output
           render = {
-            width = 2560;
-            height = 1440;
+            width = 1920;
+            height = 1080;
           };
           flags = [
             "-f"
@@ -21,7 +24,7 @@
             "--backend"
             "wayland"
             "-O"
-            "DP-1"
+            home.host.display.connector
           ];
         };
         args = [

@@ -6,8 +6,8 @@
         name = "Fallout 76";
         wrappers = gamescopeWrapper {
           inherit pkgs;
-          # Renders at the display's native size
-          render = home.host.display;
+          # Renders at the Native mode's size
+          render = home.host.display.modes.native;
           flags = [
             "-f"
             "--force-grab-cursor"

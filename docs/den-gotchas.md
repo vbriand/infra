@@ -10,7 +10,7 @@ Read the host through `home.host` instead:
 
 ```nix
 den.aspects.applications.gaming.games.fallout76 = { home, ... }: {
-  homeManager = { pkgs, ... }: { /* home.host.display.width */ };
+  homeManager = { pkgs, ... }: { /* home.host.display.modes.native.width */ };
 };
 ```
 

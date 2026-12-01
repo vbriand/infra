@@ -33,8 +33,8 @@
         dllOverrides.dinput8 = "n,b";
         args = [
           "-res"
-          (toString home.host.display.width)
-          (toString home.host.display.height)
+          (toString home.host.display.modes.native.width)
+          (toString home.host.display.modes.native.height)
         ];
       };
     };

@@ -55,14 +55,14 @@
                 "Engine.GameEngine" = {
                   bSmoothFrameRate = true;
                   MinSmoothedFrameRate = 22;
-                  MaxSmoothedFrameRate = home.host.display.refreshRate;
+                  MaxSmoothedFrameRate = home.host.display.modes.native.refreshRate;
                 };
                 VoIP.bHasVoiceEnabled = false;
                 SystemSettings = {
                   Fullscreen = true;
                   MaxShadowResolution = 4096;
-                  ResX = home.host.display.width;
-                  ResY = home.host.display.height;
+                  ResX = home.host.display.modes.native.width;
+                  ResY = home.host.display.modes.native.height;
                 };
               };
             };
