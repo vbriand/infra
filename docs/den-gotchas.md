@@ -41,3 +41,13 @@ To add options to every `programs.steam.config.apps.<id>` entry, as the `gamemod
 ## The flake only sees tracked files
 
 New files are invisible to the flake until `git add -N`. Nix builds the working tree, so uncommitted changes can hide a broken commit. The pre-commit hook (`nix run .#check-staged`) checks the staged tree instead.
+
+## Reading a game's generated config
+
+`compare-builds` reports a changed game as an opaque `steam-app-wrapper-<id>` derivation. Evaluate the app's settings instead, which shows the gamescope args, launch args and patched files:
+
+```sh
+nix eval --json '.#homeConfigurations."valou@hogwarts".config.programs.steam.config.apps."<id>"'
+```
+
+The app id is the `programs.steam.config.apps."<id>"` key in the game's aspect.

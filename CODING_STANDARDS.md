@@ -16,6 +16,11 @@ Conventions to check in review. Formatting and evaluation are already enforced b
 - **GameMode is on by default**, from `steam.nix`. A game sets `gamemode = false;` only to opt out, and never lists `gamemoderun` itself.
 - **gamescope goes through `gamescopeWrapper`** (`modules/aspects/applications/gaming/gamescope.nix`): `output` is one of the host display's modes, `render` (an absolute Render size) or `renderScale` (a Render scale of `output`) sets what the game draws at, and `flags` holds the rest.
 
+## Naming
+
+- **Names and comments use `GLOSSARY.md`'s terms**, and avoid the words it lists under _Avoid_: a Display mode, not a "resolution"; the Display, not "the monitor".
+
 ## Shared helpers
 
 - **Helpers that aren't aspects are flake-parts module arguments** (`_module.args.<name>`), defined next to what they serve: `dag` in `dendritic.nix`, `whenSteam` in `steam.nix`, `gamescopeWrapper` and `scaledSize` in `gamescope.nix`. A helper's name says what it returns.
+- **Pure helpers have unit tests** in a sibling `<file>-tests.nix` that adds a `checks.<name>` built from `lib.debug.runTests`, as `gamescope-tests.nix` does for `scaledSize` and `gamescopeWrapper`.
