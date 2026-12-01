@@ -1,6 +1,13 @@
-{ lib, gamescopeWrapper, ... }:
+{
+  lib,
+  gamescopeWrapper,
+  scaledSize,
+  ...
+}:
 let
   modsDir = "/mnt/games/mods/psychonauts";
+  # Supersampled at twice the native mode's size
+  renderScale = 2;
 in
 {
   den.aspects.applications.gaming.games.psychonauts = { home, ... }: {
@@ -110,8 +117,8 @@ in
             '';
             "DisplaySettings.ini".text = ''
               [DisplaySettings]
-              ScreenWidth=6880
-              ScreenHeight=2880
+              ScreenWidth=${toString (scaledSize renderScale home.host.display.modes.native).width}
+              ScreenHeight=${toString (scaledSize renderScale home.host.display.modes.native).height}
               FullScreen=true
               VSync=true
               FSAA=false
@@ -265,12 +272,8 @@ in
         dllOverrides.dinput8 = "n,b";
         wrappers = gamescopeWrapper {
           inherit pkgs;
-          output = home.host.display;
-          # Supersampled at twice the display size
-          render = {
-            width = 2 * home.host.display.width;
-            height = 2 * home.host.display.height;
-          };
+          output = home.host.display.modes.native;
+          inherit renderScale;
           flags = [
             "-r"
             "60"
