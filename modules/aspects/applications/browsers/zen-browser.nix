@@ -137,6 +137,13 @@
                   };
                 };
               };
+              extensionButtons = {
+                "nav-bar" = [
+                  "uBlock0@raymondhill.net"
+                  "jetpack-extension@dashlane.com"
+                  "addon@karakeep.app"
+                ];
+              };
               containersForce = true;
               containers = {
                 personal = {
