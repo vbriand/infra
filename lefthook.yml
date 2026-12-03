@@ -3,7 +3,7 @@ pre-commit:
   commands:
     # Formatting and evaluation of every host and home, on the staged tree only.
     flake-check:
-      glob: "*.{nix,lock,sh,json}"
+      glob: "*.{nix,lock,sh,json,yml}"
       run: nix run .#check-staged
 
 commit-msg:

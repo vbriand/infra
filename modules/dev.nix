@@ -1,7 +1,7 @@
 # Developer tooling for this repo:
 #   nix develop                          shell with commitlint, gh, jq, nix-diff, nixfmt, lefthook
 #   nix fmt                              format every .nix file
-#   nix flake check                      formatting + evaluation of every host and home
+#   nix flake check                      formatting, workflow lint + evaluation of every host and home
 #   nix run .#compare-builds -- <ref>    compare every host and home build against a git ref
 #   nix run .#commitlint -- --from <ref> lint commit messages (the commit-msg hook and CI run it)
 #   nix run .#lock-changes <old> <new>   list the inputs that differ between two flake.locks
@@ -27,6 +27,13 @@
       checks = {
         format = pkgs.runCommand "nixfmt-check" { nativeBuildInputs = [ pkgs.nixfmt ]; } ''
           find ${inputs.self} -name '*.nix' -print0 | xargs -0 nixfmt --check
+          touch $out
+        '';
+
+        # A broken workflow otherwise only shows when GitHub runs it, which for a
+        # scheduled one can be days after the merge.
+        actionlint = pkgs.runCommand "actionlint-check" { nativeBuildInputs = [ pkgs.actionlint ]; } ''
+          actionlint ${inputs.self}/.github/workflows/*.yml
           touch $out
         '';
 
