@@ -1,0 +1,25 @@
+{
+  "nodes": {
+    "den": {
+      "locked": {
+        "lastModified": 1795000000,
+        "owner": "denful",
+        "repo": "den",
+        "rev": "1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "type": "github"
+      }
+    },
+    "dag": {
+      "locked": {
+        "lastModified": 1790000000,
+        "owner": "denful",
+        "repo": "dag",
+        "rev": "5555555eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "type": "github"
+      }
+    },
+    "root": { "inputs": { "dag": "dag", "den": "den" } }
+  },
+  "root": "root",
+  "version": 7
+}

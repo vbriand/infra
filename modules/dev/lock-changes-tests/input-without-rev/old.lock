@@ -1,0 +1,15 @@
+{
+  "nodes": {
+    "thing": {
+      "locked": {
+        "lastModified": 1795000000,
+        "narHash": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        "type": "tarball",
+        "url": "https://example.org/thing/archive/old.tar.gz"
+      }
+    },
+    "root": { "inputs": { "thing": "thing" } }
+  },
+  "root": "root",
+  "version": 7
+}

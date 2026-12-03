@@ -1,0 +1,18 @@
+{
+  "nodes": {
+    "thing": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795000000,
+        "ref": "master",
+        "rev": "6666666fffffffffffffffffffffffffffffffff",
+        "shallow": true,
+        "type": "git",
+        "url": "https://codeberg.org/someone/thing.git"
+      }
+    },
+    "root": { "inputs": { "thing": "thing" } }
+  },
+  "root": "root",
+  "version": 7
+}
