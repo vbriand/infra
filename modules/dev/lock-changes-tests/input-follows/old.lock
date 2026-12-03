@@ -1,0 +1,31 @@
+{
+  "nodes": {
+    "home-manager": {
+      "inputs": { "nixpkgs": "nixpkgs" },
+      "locked": {
+        "lastModified": 1790000000,
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "rev": "5555555eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1795000000,
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "home-manager": "home-manager",
+        "nixpkgs": [ "home-manager", "nixpkgs" ]
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

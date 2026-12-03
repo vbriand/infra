@@ -1,0 +1,15 @@
+{
+  "nodes": {
+    "nixpkgs_4": {
+      "locked": {
+        "lastModified": 1795000000,
+        "rev": "3333333ccccccccccccccccccccccccccccccccc",
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-26.11pre1.3333333cccc/nixexprs.tar.zst"
+      }
+    },
+    "root": { "inputs": { "nixpkgs": "nixpkgs_4" } }
+  },
+  "root": "root",
+  "version": 7
+}

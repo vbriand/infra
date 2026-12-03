@@ -1,0 +1,60 @@
+name: lock-update
+
+# Opens (or refreshes) one PR moving every locked input forward: a Lock update.
+# Merging it changes no host; each host takes it at its next Upgrade.
+on:
+  schedule:
+    # Friday 20:00 UTC, so the PR is waiting at the weekend.
+    - cron: "0 20 * * 5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A manual run during the scheduled one would race on ci/lock-update.
+concurrency: lock-update
+
+jobs:
+  lock-update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      # Updating fetches nix-secrets, a private git+ssh input; the secret
+      # holds a read-only deploy key of vbriand/nix-secrets.
+      - uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.NIX_SECRETS_DEPLOY_KEY }}
+      - name: Update locked inputs
+        run: |
+          # Built from the current lock, so the PR still opens when the new
+          # inputs break evaluation; its flake-check then shows the break.
+          nix build .#lock-changes --out-link "$RUNNER_TEMP/lock-changes"
+          cp flake.lock "$RUNNER_TEMP/old.lock"
+          nix flake update
+          {
+            echo "Moves every locked input forward. No host changes until its next Upgrade."
+            echo
+            "$RUNNER_TEMP/lock-changes/bin/lock-changes" "$RUNNER_TEMP/old.lock" flake.lock
+          } > "$RUNNER_TEMP/body.md"
+      # Not GITHUB_TOKEN: a PR it opens triggers no workflows, so the required
+      # flake-check and commitlint would never run, and main requires signed
+      # commits. With an App token, create-pull-request commits through the
+      # API, which GitHub signs as the App, and the PR runs CI as usual.
+      # The App is installed on this repo only, with Contents and Pull
+      # requests read and write.
+      - uses: actions/create-github-app-token@v2
+        id: app-token
+        with:
+          app-id: ${{ secrets.LOCK_UPDATE_APP_ID }}
+          private-key: ${{ secrets.LOCK_UPDATE_APP_PRIVATE_KEY }}
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          sign-commits: true
+          # One fixed branch: an unmerged Lock update is refreshed, not piled up.
+          branch: ci/lock-update
+          add-paths: flake.lock
+          commit-message: "chore(flake): update locked inputs"
+          title: "chore(flake): update locked inputs"
+          body-path: ${{ runner.temp }}/body.md

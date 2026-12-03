@@ -1,0 +1,18 @@
+{
+  "nodes": {
+    "nix-secrets": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795000000,
+        "ref": "master",
+        "rev": "6666666fffffffffffffffffffffffffffffffff",
+        "shallow": true,
+        "type": "git",
+        "url": "ssh://git@github.com/vbriand/nix-secrets"
+      }
+    },
+    "root": { "inputs": { "nix-secrets": "nix-secrets" } }
+  },
+  "root": "root",
+  "version": 7
+}

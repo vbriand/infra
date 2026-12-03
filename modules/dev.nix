@@ -4,6 +4,7 @@
 #   nix flake check                      formatting + evaluation of every host and home
 #   nix run .#compare-builds -- <ref>    compare every host and home build against a git ref
 #   nix run .#commitlint -- --from <ref> lint commit messages (the commit-msg hook and CI run it)
+#   nix run .#lock-changes <old> <new>   list the inputs that differ between two flake.locks
 { inputs, ... }:
 {
   perSystem =

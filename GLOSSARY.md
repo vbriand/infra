@@ -31,3 +31,13 @@ _Avoid_: Internal resolution, game resolution
 **Render scale**:
 A Render size given as a factor of a Display mode, so the same game config fits any host's Display.
 _Avoid_: Resolution scale, supersampling factor
+
+### Changes
+
+**Lock update**:
+Moving the repo's pinned inputs forward to newer versions. It changes what a host would get, but no host runs it until an Upgrade.
+_Avoid_: Bump, flake update, auto-update
+
+**Upgrade**:
+Switching a host to the configuration currently in the repo. It is always started by hand on the host.
+_Avoid_: Update (of a host), rebuild, deploy
