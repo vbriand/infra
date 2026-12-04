@@ -28,15 +28,15 @@
           # Disable Panel self refresh and memory stutter mode to hopefully prevent micro stutters
           # https://wiki.archlinux.org/title/AMDGPU#Frozen_or_unresponsive_display_(flip_done_timed_out)
           "amdgpu.dcdebugmask=0x12"
-          # Enable overclocking https://github.com/ilya-zlobintsev/LACT/wiki/Overclocking-(AMD)
-          "amdgpu.ppfeaturemask=0xffffffff"
         ];
 
         hardware.xone.enable = true;
 
+        # Enable overclocking https://github.com/ilya-zlobintsev/LACT/blob/master/docs/Overclocking-(AMD).md
+        hardware.amdgpu.overdrive.enable = true;
+
         environment = {
           systemPackages = with pkgs; [
-            anytype
             bat
             (bottles.override { removeWarningPopup = true; })
             caprine
@@ -47,6 +47,7 @@
             piper # Mouse configuration GUI
             snapper
             snapper-gui
+            streamcontroller
             tealdeer
             wayland-utils # Wayland utilities
             wget
@@ -93,7 +94,7 @@
         services = {
           ratbagd.enable = true;
           xserver = {
-            enable = true; # Enable the X11 windowing system.
+            enable = true; # Enable the X11 and/or Wayland windowing system.
             excludePackages = [ pkgs.xterm ];
           };
         };
@@ -113,6 +114,7 @@
         # https://nix-community.github.io/home-manager/index.xhtml#_why_do_i_get_an_error_message_about_literal_ca_desrt_dconf_literal_or_literal_dconf_service_literal
         programs.dconf.enable = true;
 
+        # https://www.reddit.com/r/linuxquestions/comments/lmhqkm/zramctl_reports_81mb_used_swapon_reports_900mb/
         zramSwap.enable = true;
       };
 
