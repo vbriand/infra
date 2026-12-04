@@ -19,6 +19,7 @@ Conventions to check in review. Formatting and evaluation are already enforced b
 ## Naming
 
 - **Names and comments use `GLOSSARY.md`'s terms**, and avoid the words it lists under _Avoid_: a Display mode, not a "resolution"; the Main display, not "the monitor".
+- **`GLOSSARY.md` follows its own _Avoid_ lists**: a definition never uses its own term's avoided words to name the thing it defines (the Main display is not "the primary display"). Using one to describe a part is fine, as "resolution" does in Display mode.
 
 ## Shared helpers
 

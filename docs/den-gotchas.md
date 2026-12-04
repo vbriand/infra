@@ -40,7 +40,9 @@ To add options to every `programs.steam.config.apps.<id>` entry, as the `gamemod
 
 ## The flake only sees tracked files
 
-New files are invisible to the flake until `git add -N`. Nix builds the working tree, so uncommitted changes can hide a broken commit. The pre-commit hook (`nix run .#check-staged`) checks the staged tree instead.
+New files are invisible to the flake until they are in the index: stage them with a full `git add`. Nix builds the working tree, so uncommitted changes can hide a broken commit. The pre-commit hook (`nix run .#check-staged`) checks the staged tree instead.
+
+An intent-to-add entry (`git add -N`) also makes the flake see the file, but lefthook's pre-commit then fails before any check runs: its `git stash create` stops on "Entry '<file>' not uptodate. Cannot merge.". If a new file belongs to a later commit, `git rm --cached` it before committing.
 
 ## Reading a game's generated config
 

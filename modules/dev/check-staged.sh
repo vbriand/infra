@@ -17,4 +17,5 @@ staged="$(git -c commit.gpgSign=false commit-tree "$(git write-tree)" -p HEAD -m
 unset GIT_INDEX_FILE
 git worktree add --detach --quiet "$tmp/staged" "$staged"
 
-nix flake check "$tmp/staged"
+# abort-on-warn turns evaluation warnings (renamed or deprecated options) into errors.
+nix flake check --option abort-on-warn true "$tmp/staged"
