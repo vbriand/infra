@@ -13,7 +13,7 @@ in
   # Builds the gamescope part of a Steam `wrappers` list, ending with `--`
   # (GameMode is appended for every game by steam.nix).
   #   output:      gamescope's output size (-W/-H), usually a Display mode
-  #                such as `home.host.display.modes.native`
+  #                such as `home.host.displays.main.modes.native`
   #   render:      the game's Render size (-w/-h)
   #   renderScale: the Render size as a factor of `output` (see `scaledSize`),
   #                instead of `render`

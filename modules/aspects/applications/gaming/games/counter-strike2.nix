@@ -8,8 +8,8 @@
         wrappers = gamescopeWrapper {
           inherit pkgs;
           # Esports mode, or Native mode on a host without one; the
-          # Display is switched by hand for now (see #4).
-          output = lib.defaultTo home.host.display.modes.native home.host.display.modes.esports;
+          # Main display is switched by hand for now (see #4).
+          output = lib.defaultTo home.host.displays.main.modes.native home.host.displays.main.modes.esports;
           # 16:9 stretched to the output
           render = {
             width = 1920;
@@ -24,7 +24,7 @@
             "--backend"
             "wayland"
             "-O"
-            home.host.display.connector
+            home.host.displays.main.connector
           ];
         };
         args = [

@@ -1,5 +1,5 @@
-# The host's Display and its Display modes (see GLOSSARY.md). Every host that
-# sets `display` must give it a `modes.native`; `modes.esports` is optional.
+# The host's displays and their Display modes (see GLOSSARY.md). A host that
+# sets `displays.main` must give it a `modes.native`; `modes.esports` is optional.
 { lib, ... }:
 let
   mode = lib.types.submodule {
@@ -13,8 +13,8 @@ in
 {
   den.schema.host.imports = [
     {
-      options.display = lib.mkOption {
-        description = "The Display a host's games are shown on.";
+      options.displays.main = lib.mkOption {
+        description = "The host's Main display, where games are shown.";
         default = null;
         type = lib.types.nullOr (
           lib.types.submodule {
@@ -26,7 +26,7 @@ in
               modes = {
                 native = lib.mkOption {
                   type = mode;
-                  default = throw "display.modes.native is required: every Display has a Native mode";
+                  default = throw "displays.main.modes.native is required: every display has a Native mode";
                   defaultText = "required";
                 };
                 esports = lib.mkOption {

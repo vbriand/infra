@@ -4,7 +4,7 @@
   # valou user at hogwarts host.
   den.hosts.x86_64-linux.hogwarts = {
     # Dell AW3926QW, a dual-mode panel (schema in display.nix).
-    display = {
+    displays.main = {
       connector = "DP-3";
       modes = {
         native = {

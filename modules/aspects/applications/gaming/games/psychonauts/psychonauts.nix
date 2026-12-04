@@ -117,8 +117,8 @@ in
             '';
             "DisplaySettings.ini".text = ''
               [DisplaySettings]
-              ScreenWidth=${toString (scaledSize renderScale home.host.display.modes.native).width}
-              ScreenHeight=${toString (scaledSize renderScale home.host.display.modes.native).height}
+              ScreenWidth=${toString (scaledSize renderScale home.host.displays.main.modes.native).width}
+              ScreenHeight=${toString (scaledSize renderScale home.host.displays.main.modes.native).height}
               FullScreen=true
               VSync=true
               FSAA=false
@@ -272,7 +272,7 @@ in
         dllOverrides.dinput8 = "n,b";
         wrappers = gamescopeWrapper {
           inherit pkgs;
-          output = home.host.display.modes.native;
+          output = home.host.displays.main.modes.native;
           inherit renderScale;
           flags = [
             "-r"
