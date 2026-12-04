@@ -46,6 +46,7 @@
             piper # Mouse configuration GUI
             snapper
             snapper-gui
+            streamcontroller
             tealdeer
             wayland-utils # Wayland utilities
             wget
