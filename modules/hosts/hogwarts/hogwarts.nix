@@ -36,7 +36,6 @@
 
         environment = {
           systemPackages = with pkgs; [
-            anytype
             bat
             (bottles.override { removeWarningPopup = true; })
             caprine
