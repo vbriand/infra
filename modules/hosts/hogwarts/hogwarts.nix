@@ -93,7 +93,7 @@
         services = {
           ratbagd.enable = true;
           xserver = {
-            enable = true; # Enable the X11 windowing system.
+            enable = true; # Enable the X11 and/or Wayland windowing system.
             excludePackages = [ pkgs.xterm ];
           };
         };
