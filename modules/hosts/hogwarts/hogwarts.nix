@@ -113,6 +113,7 @@
         # https://nix-community.github.io/home-manager/index.xhtml#_why_do_i_get_an_error_message_about_literal_ca_desrt_dconf_literal_or_literal_dconf_service_literal
         programs.dconf.enable = true;
 
+        # https://www.reddit.com/r/linuxquestions/comments/lmhqkm/zramctl_reports_81mb_used_swapon_reports_900mb/
         zramSwap.enable = true;
       };
 
