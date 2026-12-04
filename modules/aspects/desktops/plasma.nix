@@ -1,5 +1,58 @@
-{ inputs, ... }:
+{ inputs, lib, ... }:
+let
+  # The KWin output layout (the contents of kwinoutputconfig.json) for a host's
+  # `displays`: the Main display first, then each Side display, left or right
+  # of it, top-aligned. Side displays on the same side are laid out in
+  # connector order. Only the Main display is on: SDDM's theme draws a login
+  # prompt on every display that is.
+  kwinOutputConfig =
+    { main, side }:
+    let
+      sides = lib.mapAttrsToList (connector: display: display // { inherit connector; }) side;
+      # Main first, so its outputIndex and priority are 0.
+      displays = [ main ] ++ sides;
+      indexed = lib.imap0 (index: display: display // { inherit index; }) displays;
+
+      # Positions are in logical pixels, after scaling.
+      logicalWidth = display: builtins.floor (display.modes.native.width / (display.scale or 1));
+      row =
+        lib.filter (d: d.position or null == "left") indexed
+        ++ [ (lib.head indexed) ]
+        ++ lib.filter (d: d.position or null == "right") indexed;
+      xs = lib.foldl' (acc: d: acc ++ [ ((lib.last acc) + logicalWidth d) ]) [ 0 ] row;
+      placed = lib.imap0 (i: d: d // { x = lib.elemAt xs i; }) row;
+    in
+    [
+      {
+        name = "outputs";
+        data = map (d: {
+          connectorName = d.connector;
+          edidIdentifier = d.edid;
+          scale = d.scale or 1;
+        }) indexed;
+      }
+      {
+        name = "setups";
+        data = [
+          {
+            lidClosed = false;
+            outputs = map (d: {
+              enabled = d.index == 0;
+              outputIndex = d.index;
+              position = {
+                inherit (d) x;
+                y = 0;
+              };
+              priority = d.index;
+            }) (lib.sort (a: b: a.index < b.index) placed);
+          }
+        ];
+      }
+    ];
+in
 {
+  _module.args.kwinOutputConfig = kwinOutputConfig;
+
   flake-file.inputs = {
     plasma-manager = {
       url = "github:nix-community/plasma-manager";
@@ -9,6 +62,31 @@
   };
 
   den.aspects.desktops.plasma = {
+    includes = [
+      # SDDM's KWin keeps its own output layout, which it generates and rewrites
+      # as displays come and go, and has stacked the Side display on top of the
+      # Main display. Overwrite it with the host's layout each time SDDM starts;
+      # KWin still writes to it at runtime, and the next start resets it.
+      (
+        { host, ... }:
+        lib.optionalAttrs (host.displays.main != null) {
+          nixos =
+            { config, pkgs, ... }:
+            let
+              sddmHome = config.users.users.sddm.home;
+              layout = pkgs.writeText "kwinoutputconfig.json" (builtins.toJSON (kwinOutputConfig host.displays));
+            in
+            {
+              # KWin saves the file atomically, so it must own the folder too.
+              services.displayManager.generic.preStart = ''
+                install -d -o sddm -g sddm ${sddmHome}/.config
+                install -m 0644 -o sddm -g sddm ${layout} ${sddmHome}/.config/kwinoutputconfig.json
+              '';
+            };
+        }
+      )
+    ];
+
     nixos =
       { pkgs, ... }:
       {

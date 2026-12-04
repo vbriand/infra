@@ -7,7 +7,7 @@
         compatTool = "steamlinuxruntime";
         wrappers = gamescopeWrapper {
           inherit pkgs;
-          output = home.host.display.modes.native;
+          output = home.host.displays.main.modes.native;
           render = {
             width = 1920;
             height = 1080;

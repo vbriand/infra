@@ -7,7 +7,7 @@
         wrappers = gamescopeWrapper {
           inherit pkgs;
           # Renders at the Native mode's size
-          render = home.host.display.modes.native;
+          render = home.host.displays.main.modes.native;
           flags = [
             "-f"
             "--force-grab-cursor"

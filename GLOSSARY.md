@@ -6,20 +6,24 @@ Declarative configuration for valou's machines and the games run on them.
 
 ### Displays
 
-**Display**:
-The physical monitor a host's games are shown on, identified by its connector.
-_Avoid_: Screen, monitor (in config)
+**Main display**:
+The display a host's games and login prompt are shown on, identified by its connector.
+_Avoid_: Display (alone), screen, monitor, primary
+
+**Side display**:
+Any other display attached to a host. It is part of the desktop, but never shows games or the login prompt.
+_Avoid_: Secondary display, second screen, monitor
 
 **Display mode**:
-A resolution and refresh rate the Display's panel itself switches into, natively and without scaling.
+A resolution and refresh rate a display's panel itself switches into, natively and without scaling.
 _Avoid_: Resolution, profile
 
 **Native mode**:
-The Display mode every Display has: the panel's full resolution. Games use it unless they ask for another.
+The Display mode every display has: the panel's full resolution. Games use the Main display's unless they ask for another.
 _Avoid_: Default mode, standard mode
 
 **Esports mode**:
-An optional Display mode that trades resolution for a higher refresh rate, for competitive games.
+An optional Display mode of the Main display that trades resolution for a higher refresh rate, for competitive games.
 _Avoid_: Fast mode, dual mode, low-res mode
 
 ### Games
@@ -29,7 +33,7 @@ The resolution a game draws at before gamescope scales it to the Display mode's 
 _Avoid_: Internal resolution, game resolution
 
 **Render scale**:
-A Render size given as a factor of a Display mode, so the same game config fits any host's Display.
+A Render size given as a factor of a Display mode, so the same game config fits any host's Main display.
 _Avoid_: Resolution scale, supersampling factor
 
 ### Changes

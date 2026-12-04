@@ -4,8 +4,10 @@
   # valou user at hogwarts host.
   den.hosts.x86_64-linux.hogwarts = {
     # Dell AW3926QW, a dual-mode panel (schema in display.nix).
-    display = {
+    displays.main = {
       connector = "DP-3";
+      edid = "DEL 41721 808728396 37 2026 0";
+      scale = 1.25;
       modes = {
         native = {
           width = 5120;
@@ -17,6 +19,15 @@
           height = 1080;
           refreshRate = 330;
         };
+      };
+    };
+    displays.side."HDMI-A-1" = {
+      edid = "ENC 9302 16843009 45 2013 0";
+      position = "left";
+      modes.native = {
+        width = 1920;
+        height = 1080;
+        refreshRate = 60;
       };
     };
     roles = [ "gaming" ];
