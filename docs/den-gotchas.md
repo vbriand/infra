@@ -62,3 +62,13 @@ nix eval --json '.#homeConfigurations."valou@hogwarts".config.programs.steam.con
 ```
 
 The app id is the `programs.steam.config.apps."<id>"` key in the game's aspect.
+
+## Reading what den resolved for a host or user
+
+den's entities aren't part of any built configuration, so a wrong `identity` or `settings` value only shows through its effect. The `entities` flake output (`modules/schema/entities.nix`) exposes each host's `displays` and `settings`, and each of its users' `identity` and `settings`:
+
+```sh
+nix eval --json '.#entities.hogwarts.users.valou.settings'
+```
+
+Use it to check a setting's path and value before reading it from an aspect.

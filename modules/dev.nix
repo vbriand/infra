@@ -6,6 +6,8 @@
 #   nix run .#compare-builds -- <ref>    compare every host and home build against a git ref
 #   nix run .#compare-builds -- --each <base>
 #                                        compare each commit in <base>..HEAD against its parent
+#   nix eval --json .#entities.<host>    what den resolved for a host and its users (settings,
+#                                        identity, displays)
 #   nix run .#commitlint -- --from <ref> lint commit messages (the commit-msg hook and CI run it)
 #   nix run .#lock-changes <old> <new>   list the inputs that differ between two flake.locks
 {
