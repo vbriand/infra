@@ -54,7 +54,10 @@
       };
       includes = with den.aspects; [
         hardware.audio.effects
-        dev-tools.valou._
+        applications.development.editors.emacs
+        applications.development.editors.vscode
+        applications.development.vcs.git
+        applications.development.vcs.better-commits
         applications.gaming
         applications.gaming.ludusavi.daily-backup
         desktops.plasma

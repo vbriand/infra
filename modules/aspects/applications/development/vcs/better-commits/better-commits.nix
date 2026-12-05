@@ -1,5 +1,5 @@
 {
-  den.aspects.applications.development.vcs.better-commits = { dotfile, ... }: {
+  den.aspects.applications.development.vcs.better-commits = {
     homeManager =
       { pkgs, ... }:
       {
@@ -8,7 +8,7 @@
         ];
 
         home.file = {
-          ".better-commits.json".source = dotfile;
+          ".better-commits.json".source = ./better-commits.json;
         };
       };
   };
