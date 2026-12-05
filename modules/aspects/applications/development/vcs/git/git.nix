@@ -3,8 +3,9 @@
   den.aspects.applications.development.vcs.git = {
     settings.extraIdentities = lib.mkOption {
       description = ''
-        Identities used instead of the user's own in matching repositories.
-        Each one's email is read from a sops secret.
+        Identities used instead of the user's own in repositories whose SSH
+        remote is on a given git host. The email and the host are both read
+        from sops secrets, so neither appears in the Nix store.
       '';
       default = [ ];
       type = lib.types.listOf (
@@ -15,10 +16,14 @@
               type = lib.types.str;
               example = "emails/work";
             };
-            condition = lib.mkOption {
-              description = "git `includeIf` condition selecting the repositories.";
+            hostSecret = lib.mkOption {
+              description = ''
+                sops key name of the secret holding the git host, e.g.
+                `gitlab.example.com`. The identity applies to repositories
+                with a remote `git@<host>:…`.
+              '';
               type = lib.types.str;
-              example = "hasconfig:remote.*.url:git@gitlab.example.com:*/**";
+              example = "hosts/work-git";
             };
           };
         }
@@ -32,8 +37,11 @@
       let
         inherit (home.user) identity;
         inherit (home.user.settings.applications.development.vcs.git) extraIdentities;
-        # "emails/work" renders to the sops template "git-work".
+        # "emails/work" renders to the sops template "git-work" (the identity)
+        # and "git-work-include" (the includeIf selecting it, kept out of the
+        # store since its condition names the host).
         templateName = extra: "git-${baseNameOf extra.emailSecret}";
+        includeTemplateName = extra: "${templateName extra}-include";
         templateNames = map templateName extraIdentities;
       in
       {
@@ -90,22 +98,35 @@
           };
           # https://discourse.nixos.org/t/home-manager-what-is-the-best-way-to-use-a-long-global-gitignore-file/24986
           ignores = import ./_gitignore_global.nix;
+          # Included files may hold their own includeIf, so the condition
+          # lives in the rendered secret file and the store only sees its path.
           includes = map (extra: {
-            path = config.sops.templates.${templateName extra}.path;
-            inherit (extra) condition;
+            path = config.sops.templates.${includeTemplateName extra}.path;
           }) extraIdentities;
         };
 
         sops = lib.mkIf (extraIdentities != [ ]) {
-          secrets = lib.genAttrs (map (extra: extra.emailSecret) extraIdentities) (_: { });
+          secrets = lib.genAttrs (lib.concatMap (extra: [
+            extra.emailSecret
+            extra.hostSecret
+          ]) extraIdentities) (_: { });
           templates = lib.listToAttrs (
-            map (extra: {
-              name = templateName extra;
-              value.content = ''
-                [user]
-                  email = ${config.sops.placeholder.${extra.emailSecret}}
-              '';
-            }) extraIdentities
+            lib.concatMap (extra: [
+              {
+                name = templateName extra;
+                value.content = ''
+                  [user]
+                    email = ${config.sops.placeholder.${extra.emailSecret}}
+                '';
+              }
+              {
+                name = includeTemplateName extra;
+                value.content = ''
+                  [includeIf "hasconfig:remote.*.url:git@${config.sops.placeholder.${extra.hostSecret}}:*/**"]
+                    path = ${config.sops.templates.${templateName extra}.path}
+                '';
+              }
+            ]) extraIdentities
           );
         };
       };

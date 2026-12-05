@@ -13,11 +13,12 @@
       applications.development.vcs.git.extraIdentities = [
         {
           emailSecret = "emails/mazarine";
-          condition = "hasconfig:remote.*.url:git@gitlab.mzrn.net:*/**";
+          hostSecret = "hosts/mazarine-git";
         }
       ];
 
       applications.gaming.steamgriddb.apiKeySecret = "keys/api/sgdb";
+      applications.gaming.steam.userIdSecret = "ids/steam";
 
       applications.networking.syncthing = {
         keySecret = "keys/syncthing/hogwarts";
@@ -26,7 +27,8 @@
           devices = [ "Gringotts" ];
           id = "cjnuh-vcntm";
           label = "Steam grid images";
-          path = "~/.steam/steam/userdata/11938770/config/grid";
+          # The Steam aspect links the account's userdata folder here.
+          path = "~/.local/state/steam/userdata/config/grid";
         };
       };
     };

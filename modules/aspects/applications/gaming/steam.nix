@@ -27,6 +27,18 @@
       steamgriddb
     ];
 
+    settings.userIdSecret = lib.mkOption {
+      description = ''
+        sops key name of the secret holding the user's Steam account ID (the
+        folder name under Steam's `userdata`). When set, that folder is linked
+        at `~/.local/state/steam/userdata`, a stable path other tools can use
+        without knowing the ID.
+      '';
+      default = null;
+      type = lib.types.nullOr lib.types.str;
+      example = "ids/steam";
+    };
+
     user.extraGroups = [ "gamemode" ];
 
     nixos = { pkgs, ... }: {
@@ -78,9 +90,15 @@
     # Reached from a host's includes, so the user comes from `home`: a
     # `user` argument isn't bound there and would skip this module.
     homeManager =
-      { config, home, ... }:
+      {
+        config,
+        home,
+        pkgs,
+        ...
+      }:
       let
         inherit (home.user.settings.applications.gaming.steamgriddb) apiKeySecret;
+        inherit (home.user.settings.applications.gaming.steam) userIdSecret;
       in
       {
         imports = [
@@ -118,8 +136,31 @@
           defaultCompatTool = "Proton-GE";
         };
 
-        sops = lib.mkIf (apiKeySecret != null) {
-          templates."steam-easygrid/config.json" = {
+        sops.secrets = lib.mkIf (userIdSecret != null) { ${userIdSecret} = { }; };
+
+        # The account ID is only known once sops-nix has decrypted it, so the
+        # link is made by a user service ordered after it, not at build time.
+        systemd.user.services.steam-userdata-link = lib.mkIf (userIdSecret != null) {
+          Unit = {
+            Description = "Link the Steam account's userdata folder at a stable path";
+            After = [ "sops-nix.service" ];
+            Wants = [ "sops-nix.service" ];
+          };
+          Service = {
+            Type = "oneshot";
+            ExecStart = toString (
+              pkgs.writeShellScript "steam-userdata-link" ''
+                id=$(< ${lib.escapeShellArg config.sops.secrets.${userIdSecret}.path})
+                mkdir -p ${lib.escapeShellArg "${config.xdg.stateHome}/steam"}
+                ln -sfn "$HOME/.steam/steam/userdata/$id" ${lib.escapeShellArg "${config.xdg.stateHome}/steam/userdata"}
+              ''
+            );
+          };
+          Install.WantedBy = [ "default.target" ];
+        };
+
+        sops.templates = lib.mkIf (apiKeySecret != null) {
+          "steam-easygrid/config.json" = {
             content = ''
               {
                   "api_key": "${config.sops.placeholder.${apiKeySecret}}",
