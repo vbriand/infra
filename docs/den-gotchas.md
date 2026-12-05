@@ -2,19 +2,26 @@
 
 Behaviours of den, and of libraries used with it, that den's docs don't spell out. Each was found by experiment in this repo. Most fail **silently**: the aspect is skipped rather than reported, so the symptom is config missing from the build. `nix run .#compare-builds -- <ref>` shows that.
 
-## Standalone homes bind `home`, not `host` or `user`
+## Context arguments reach class modules, so keep aspects plain attrsets
 
-valou's home is the standalone `den.homes.x86_64-linux."valou@hogwarts"`, with no home-manager inside NixOS. While that home is built, den binds `home` but not `host` or `user`, so an aspect written `{ host, ... }:` is skipped.
+valou's home is the standalone `den.homes.x86_64-linux."valou@hogwarts"`, with no home-manager inside NixOS. Probes in a shared aspect included by valou (den `d3ae8f9`) found that while that home is built, `host`, `user` and `home` are all bound, in both places they can be taken:
 
-Read the host through `home.host` instead:
+- in a class module: `homeManager = { user, home, host, ... }:` got `user.name = "valou"`, `home.host.name = "hogwarts"` and `host.name = "hogwarts"`. A `nixos = { host, user, ... }:` module got them in the hogwarts build too;
+- in an aspect-level function, whether the whole aspect (`den.aspects.x = { user, ... }: { … }`) or an item in its `includes`, taking `host`, `user` or `home`.
+
+`user` is the user's entry on the host (`den.hosts.<system>.<host>.users.<name>`), and `home.host` is the same host as `host`.
+
+Read entity facts inside the class module, and leave the aspect itself a plain attrset:
 
 ```nix
-den.aspects.applications.gaming.games.fallout76 = { home, ... }: {
-  homeManager = { pkgs, ... }: { /* home.host.displays.main.modes.native.width */ };
+den.aspects.nh = {
+  homeManager = { user, ... }: {
+    programs.nh.flake = "/home/${user.userName}/Projects/infra";
+  };
 };
 ```
 
-Context arguments only work on the aspect-level function. Inside a class module (`homeManager = { host, ... }:`) they are not available here either.
+Both forms build the same config, but an aspect written as a function is missed by aspect detection (`hasAspect`, behind the "when Steam" guard; see below), and a `policy.when` list misroutes it unless it is wrapped.
 
 ## `hasAspect` misses aspects written as functions
 
