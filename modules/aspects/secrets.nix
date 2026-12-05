@@ -69,7 +69,6 @@ in
               };
               "keys/api/sgdb" = { };
               "emails/mozilla" = { };
-              "emails/mazarine" = { };
             };
           };
       };
