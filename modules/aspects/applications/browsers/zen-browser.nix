@@ -12,20 +12,13 @@
 
   den.aspects.applications.browsers.zen-browser = {
     homeManager =
-      { pkgs, ... }:
+      { lib, ... }:
       {
         imports = [ inputs.zen-browser.homeModules.beta ];
 
         programs.zen-browser = {
           enable = true;
           setAsDefaultBrowser = true;
-        };
-      };
-
-    provides.valou.homeManager =
-      { lib, ... }:
-      {
-        programs.zen-browser = {
           policies =
             let
               mkPluginUrl =
