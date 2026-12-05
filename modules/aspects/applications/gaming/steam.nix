@@ -22,9 +22,9 @@
     );
 
   den.aspects.applications.gaming.steam = {
-    includes = [
-      den.aspects.applications.gaming.boilr
-      den.aspects.applications.gaming.steamgriddb
+    includes = with den.aspects.applications.gaming; [
+      boilr
+      steamgriddb
     ];
 
     user.extraGroups = [ "gamemode" ];
