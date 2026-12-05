@@ -16,6 +16,8 @@
           condition = "hasconfig:remote.*.url:git@gitlab.mzrn.net:*/**";
         }
       ];
+
+      applications.gaming.steamgriddb.apiKeySecret = "keys/api/sgdb";
     };
   };
 }

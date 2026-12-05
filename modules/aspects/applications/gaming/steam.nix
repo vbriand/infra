@@ -24,6 +24,7 @@
   den.aspects.applications.gaming.steam = {
     includes = [
       den.aspects.applications.gaming.boilr
+      den.aspects.applications.gaming.steamgriddb
     ];
 
     user.extraGroups = [ "gamemode" ];
@@ -74,101 +75,110 @@
       };
     };
 
-    homeManager = { config, ... }: {
-      imports = [
-        inputs.steam-config-nix.homeModules.default
-        # Every Steam game runs under GameMode unless it sets `gamemode = false`.
-        # `mkAfter` keeps gamemoderun last, i.e. inside gamescope after its `--`.
-        {
-          options.programs.steam.config.apps = lib.mkOption {
-            type = lib.types.attrsOf (
-              lib.types.submoduleWith {
-                modules = [
-                  (
-                    { config, ... }:
-                    {
-                      options.gamemode = lib.mkEnableOption "GameMode for this game" // {
-                        default = true;
-                      };
-                      config.wrappers = lib.mkIf config.gamemode (lib.mkAfter [ "gamemoderun" ]);
-                    }
-                  )
-                ];
-              }
-            );
-          };
-        }
-      ];
-
-      # To find the internal name of a compatibility tool, one might manually
-      # select it in the game's options, then open ~/.local/share/Steam/config/config.vdf
-      # and search for the game's id in the "CompatToolMapping" object.
-      programs.steam.config = {
-        # Voir pour explorer une manière de définir les "launch options" dans apps.<id>.DefaultLaunchOption dans le fichier ~/.local/share/Steam/userdata/11938770/config/localconfig.vdf
-        enable = true;
-        onSteamRunning = "close";
-        defaultCompatTool = "Proton-GE";
-      };
-
-      sops.templates."steam-easygrid/config.json" = {
-        content = ''
+    # Reached from a host's includes, so the user comes from `home`: a
+    # `user` argument isn't bound there and would skip this module.
+    homeManager =
+      { config, home, ... }:
+      let
+        inherit (home.user.settings.applications.gaming.steamgriddb) apiKeySecret;
+      in
+      {
+        imports = [
+          inputs.steam-config-nix.homeModules.default
+          # Every Steam game runs under GameMode unless it sets `gamemode = false`.
+          # `mkAfter` keeps gamemoderun last, i.e. inside gamescope after its `--`.
           {
-              "api_key": "${config.sops.placeholder."keys/api/sgdb"}",
-              "display_name_fallback": true,
-              "replace_custom_images": true,
-              "appids_excluded_from_replacement": [],
-              "prioritize_animated":  false,
-              "expand_headers": "",
-              "app_page_button": true,
-              "grids_config": {
-                  "nsfw": "false",
-                  "humor": "any",
-                  "epilepsy": "any",
-                  "types": "static,animated",
-                  "mimes": "image/webp,image/png,image/jpeg",
-                  "styles": "alternate,blurred,white_logo,material,no_logo",
-                  "dimensions": "600x900,342x482,660x930,512x512,1024x1024"
-              },
-              "wide_grids_config": {
-                  "nsfw": "false",
-                  "humor": "any",
-                  "epilepsy": "any",
-                  "types": "static,animated",
-                  "mimes": "image/webp,image/png,image/jpeg",
-                  "styles": "alternate,blurred,white_logo,material,no_logo",
-                  "dimensions": "460x215,920x430,512x512,1024x1024"
-              },
-              "heroes_config": {
-                  "nsfw": "false",
-                  "humor": "any",
-                  "epilepsy": "any",
-                  "types": "static,animated",
-                  "mimes": "image/webp,image/png,image/jpeg",
-                  "styles": "alternate,blurred,material"
-              },
-              "logos_config": {
-                  "nsfw": "false",
-                  "humor": "any",
-                  "epilepsy": "any",
-                  "types": "static,animated",
-                  "mimes": "image/webp,image/png",
-                  "styles": "official,white,black,custom"
-              },
-              "icons_config": {
-                  "nsfw": "false",
-                  "humor": "any",
-                  "epilepsy": "any",
-                  "types": "static,animated",
-                  "mimes": "image/png,image/vnd.microsoft.icon",
-                  "styles": "official,custom"
-              },
-              "grids_width_mult": 5,
-              "heroes_width_mult": 10,
-              "logos_width_mult": 7
+            options.programs.steam.config.apps = lib.mkOption {
+              type = lib.types.attrsOf (
+                lib.types.submoduleWith {
+                  modules = [
+                    (
+                      { config, ... }:
+                      {
+                        options.gamemode = lib.mkEnableOption "GameMode for this game" // {
+                          default = true;
+                        };
+                        config.wrappers = lib.mkIf config.gamemode (lib.mkAfter [ "gamemoderun" ]);
+                      }
+                    )
+                  ];
+                }
+              );
+            };
           }
-        '';
-        path = "${config.xdg.dataHome}/millennium/plugins/steam-easygrid/config.json";
+        ];
+
+        # To find the internal name of a compatibility tool, one might manually
+        # select it in the game's options, then open ~/.local/share/Steam/config/config.vdf
+        # and search for the game's id in the "CompatToolMapping" object.
+        programs.steam.config = {
+          # Voir pour explorer une manière de définir les "launch options" dans apps.<id>.DefaultLaunchOption dans le fichier ~/.local/share/Steam/userdata/<steam-user-id>/config/localconfig.vdf
+          enable = true;
+          onSteamRunning = "close";
+          defaultCompatTool = "Proton-GE";
+        };
+
+        sops = lib.mkIf (apiKeySecret != null) {
+          templates."steam-easygrid/config.json" = {
+            content = ''
+              {
+                  "api_key": "${config.sops.placeholder.${apiKeySecret}}",
+                  "display_name_fallback": true,
+                  "replace_custom_images": true,
+                  "appids_excluded_from_replacement": [],
+                  "prioritize_animated":  false,
+                  "expand_headers": "",
+                  "app_page_button": true,
+                  "grids_config": {
+                      "nsfw": "false",
+                      "humor": "any",
+                      "epilepsy": "any",
+                      "types": "static,animated",
+                      "mimes": "image/webp,image/png,image/jpeg",
+                      "styles": "alternate,blurred,white_logo,material,no_logo",
+                      "dimensions": "600x900,342x482,660x930,512x512,1024x1024"
+                  },
+                  "wide_grids_config": {
+                      "nsfw": "false",
+                      "humor": "any",
+                      "epilepsy": "any",
+                      "types": "static,animated",
+                      "mimes": "image/webp,image/png,image/jpeg",
+                      "styles": "alternate,blurred,white_logo,material,no_logo",
+                      "dimensions": "460x215,920x430,512x512,1024x1024"
+                  },
+                  "heroes_config": {
+                      "nsfw": "false",
+                      "humor": "any",
+                      "epilepsy": "any",
+                      "types": "static,animated",
+                      "mimes": "image/webp,image/png,image/jpeg",
+                      "styles": "alternate,blurred,material"
+                  },
+                  "logos_config": {
+                      "nsfw": "false",
+                      "humor": "any",
+                      "epilepsy": "any",
+                      "types": "static,animated",
+                      "mimes": "image/webp,image/png",
+                      "styles": "official,white,black,custom"
+                  },
+                  "icons_config": {
+                      "nsfw": "false",
+                      "humor": "any",
+                      "epilepsy": "any",
+                      "types": "static,animated",
+                      "mimes": "image/png,image/vnd.microsoft.icon",
+                      "styles": "official,custom"
+                  },
+                  "grids_width_mult": 5,
+                  "heroes_width_mult": 10,
+                  "logos_width_mult": 7
+              }
+            '';
+            path = "${config.xdg.dataHome}/millennium/plugins/steam-easygrid/config.json";
+          };
+        };
       };
-    };
   };
 }
