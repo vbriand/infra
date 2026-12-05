@@ -58,3 +58,7 @@ jobs:
           commit-message: "chore(flake): update locked inputs"
           title: "chore(flake): update locked inputs"
           body-path: ${{ runner.temp }}/body.md
+          # The repo owner (vbriand, i.e. valou), who merges it. Re-added on
+          # every refresh, so an unmerged Lock update keeps showing under
+          # "Assigned to me".
+          assignees: ${{ github.repository_owner }}
