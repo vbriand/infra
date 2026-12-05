@@ -34,8 +34,20 @@
         inherit (home.user.settings.applications.development.vcs.git) extraIdentities;
         # "emails/work" renders to the sops template "git-work".
         templateName = extra: "git-${baseNameOf extra.emailSecret}";
+        templateNames = map templateName extraIdentities;
       in
       {
+        assertions = [
+          {
+            assertion = lib.allUnique templateNames;
+            message = ''
+              git: extraIdentities' emailSecret names must end in distinct
+              segments, as each names a sops template "git-<last segment>".
+              Got: ${lib.concatMapStringsSep ", " (extra: extra.emailSecret) extraIdentities}
+            '';
+          }
+        ];
+
         programs.git = {
           enable = true;
           signing = lib.mkIf (identity.gpgKey != null) {
