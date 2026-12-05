@@ -1,11 +1,29 @@
 # Developer tooling for this repo:
 #   nix develop                          shell with commitlint, gh, jq, nix-diff, nixfmt, lefthook
 #   nix fmt                              format every .nix file
-#   nix flake check                      formatting, workflow lint + evaluation of every host and home
+#   nix flake check                      formatting, workflow lint, shared aspects naming no user or
+#                                        host, + evaluation of every host and home
 #   nix run .#compare-builds -- <ref>    compare every host and home build against a git ref
 #   nix run .#commitlint -- --from <ref> lint commit messages (the commit-msg hook and CI run it)
 #   nix run .#lock-changes <old> <new>   list the inputs that differ between two flake.locks
-{ inputs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
+let
+  # Every declared host and user name, plus those named by standalone homes
+  # (`user@host`). Shared aspects must name none of them (docs/adr/0001).
+  hosts = lib.concatMap lib.attrValues (lib.attrValues config.den.hosts);
+  entityNames = lib.unique (
+    map (host: host.name) hosts
+    ++ lib.concatMap (host: lib.attrNames host.users) hosts
+    ++ lib.concatMap (home: lib.splitString "@" home) (
+      lib.concatMap lib.attrNames (lib.attrValues config.den.homes)
+    )
+  );
+in
 {
   perSystem =
     {
@@ -36,6 +54,22 @@
           actionlint ${inputs.self}/.github/workflows/*.yml
           touch $out
         '';
+
+        # A user's or host's data lives on its den entity, never in a shared
+        # aspect (docs/adr/0001-personal-data-lives-on-entities.md).
+        shared-aspects-name-no-entity =
+          pkgs.runCommand "shared-aspects-name-no-entity" { nativeBuildInputs = [ pkgs.gnugrep ]; }
+            ''
+              cd ${inputs.self}/modules/aspects
+              if grep -rnwF ${
+                lib.concatMapStringsSep " " (name: "-e ${lib.escapeShellArg name}") entityNames
+              } .; then
+                echo "Shared aspects name a user or host (above). Move the value onto that" >&2
+                echo "entity's identity or settings: docs/adr/0001-personal-data-lives-on-entities.md" >&2
+                exit 1
+              fi
+              touch $out
+            '';
 
         # Evaluating each home's derivation path is enough to catch evaluation errors
         # without building anything.
