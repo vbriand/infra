@@ -31,11 +31,8 @@
       };
 
     homeManager = {
-      programs.fish.enable = true;
-    };
-
-    provides.valou.homeManager = {
       programs.fish = {
+        enable = true;
         shellAliases = {
           cat = "bat";
           ci = "better-commits";

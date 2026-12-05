@@ -10,6 +10,9 @@
       programs.ghostty = {
         enable = true;
         enableFishIntegration = true; # TODO: enable only when fish is used.
+        settings = {
+          theme = "Synthwave";
+        };
       };
 
       dconf = {
@@ -18,14 +21,6 @@
           "org/gnome/desktop/interface" = {
             gtk-enable-primary-paste = true;
           };
-        };
-      };
-    };
-
-    provides.valou.homeManager = {
-      programs.ghostty = {
-        settings = {
-          theme = "Synthwave";
         };
       };
     };
