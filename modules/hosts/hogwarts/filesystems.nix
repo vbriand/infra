@@ -7,6 +7,13 @@
     };
   };
 
+  # The Steam library on the /mnt/games disk below.
+  den.hosts.x86_64-linux.hogwarts.settings = {
+    applications.gaming.ludusavi.daily-backup.extraSteamLibraries = [
+      "/mnt/games/SteamLibrary"
+    ];
+  };
+
   den.aspects.hogwarts = {
     nixos = {
       imports = [ inputs.disko.nixosModules.disko ];
