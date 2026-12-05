@@ -4,6 +4,8 @@
 #   nix flake check                      formatting, workflow lint, shared aspects naming no user or
 #                                        host, + evaluation of every host and home
 #   nix run .#compare-builds -- <ref>    compare every host and home build against a git ref
+#   nix run .#compare-builds -- --each <base>
+#                                        compare each commit in <base>..HEAD against its parent
 #   nix run .#commitlint -- --from <ref> lint commit messages (the commit-msg hook and CI run it)
 #   nix run .#lock-changes <old> <new>   list the inputs that differ between two flake.locks
 {
@@ -98,7 +100,11 @@ in
       packages.compare-builds = pkgs.writeShellApplication {
         name = "compare-builds";
         runtimeInputs = with pkgs; [
+          coreutils
+          gawk
           git
+          gnugrep
+          gnused
           jq
           nix-diff
         ];
