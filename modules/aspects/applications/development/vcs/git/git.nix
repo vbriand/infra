@@ -44,8 +44,8 @@
           };
           settings = {
             user = {
-              name = lib.mkIf (identity.displayName != "") identity.displayName;
-              email = lib.mkIf (identity.email != "") identity.email;
+              name = lib.mkIf (identity.displayName != null) identity.displayName;
+              email = lib.mkIf (identity.email != null) identity.email;
             };
             alias = {
               # https://discourse.nixos.org/t/how-to-avoid-new-line-in-nix-variable/49241/4

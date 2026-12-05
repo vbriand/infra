@@ -9,15 +9,15 @@
         type = lib.types.submodule {
           options = {
             displayName = lib.mkOption {
-              description = "Full name, as shown to others (git author, ...).";
-              type = lib.types.str;
-              default = "";
+              description = "Full name, as shown to others (git author, ...), or null for none.";
+              type = lib.types.nullOr lib.types.str;
+              default = null;
               example = "Jane Doe";
             };
             email = lib.mkOption {
-              description = "Primary email address.";
-              type = lib.types.str;
-              default = "";
+              description = "Primary email address, or null for none.";
+              type = lib.types.nullOr lib.types.str;
+              default = null;
               example = "jane@example.com";
             };
             gpgKey = lib.mkOption {
