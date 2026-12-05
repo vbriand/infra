@@ -10,9 +10,9 @@
     includes = [ den.aspects.applications.gaming.ludusavi.base ];
 
     settings.extraSteamLibraries = lib.mkOption {
-      description = "Steam library folders outside the user's Steam directory, backed up as Steam roots.";
+      description = "Absolute paths of Steam library folders outside the user's Steam directory, backed up as Steam roots.";
       default = [ ];
-      type = lib.types.listOf lib.types.str;
+      type = lib.types.listOf lib.types.externalPath;
       example = [ "/mnt/games/SteamLibrary" ];
     };
 
