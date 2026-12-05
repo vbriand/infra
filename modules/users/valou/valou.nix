@@ -16,6 +16,7 @@
       den.aspects.secrets
       den.aspects.applications.networking.syncthing
       den.aspects.applications.browsers.zen-browser
+      den.aspects.applications.networking.ssh
     ];
 
     user =
