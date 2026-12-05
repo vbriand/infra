@@ -9,19 +9,21 @@ valou's home is the standalone `den.homes.x86_64-linux."valou@hogwarts"`, with n
 - in a class module: `homeManager = { user, home, host, ... }:` got `user.name = "valou"`, `home.host.name = "hogwarts"` and `host.name = "hogwarts"`. A `nixos = { host, user, ... }:` module got them in the hogwarts build too;
 - in an aspect-level function, whether the whole aspect (`den.aspects.x = { user, ... }: { … }`) or an item in its `includes`, taking `host`, `user` or `home`.
 
-`user` is the user's entry on the host (`den.hosts.<system>.<host>.users.<name>`), and `home.host` is the same host as `host`.
+`user` is the user's entry on the host (`den.hosts.<system>.<host>.users.<name>`), and `home.host` is the same host as `host`; `home.user` is that same user entry.
+
+There is one silent exception: for an aspect reached through `valou.provides.hogwarts.includes` (rather than included by valou directly), a `homeManager = { user, ... }:` module is **dropped** from valou's standalone home, while a `homeManager = { home, ... }:` module in the same place is applied with `home.user` and `home.host` bound. So in `homeManager` modules, read entity facts through `home` (`home.user.identity`, `home.user.settings.<path>`, `home.host.settings.<path>`), which works wherever the aspect is included.
 
 Read entity facts inside the class module, and leave the aspect itself a plain attrset:
 
 ```nix
 den.aspects.nh = {
-  homeManager = { user, ... }: {
-    programs.nh.flake = "/home/${user.userName}/Projects/infra";
+  homeManager = { home, ... }: {
+    programs.nh.flake = "/home/${home.userName}/Projects/infra";
   };
 };
 ```
 
-Both forms build the same config, but an aspect written as a function is missed by aspect detection (`hasAspect`, behind the "when Steam" guard; see below), and a `policy.when` list misroutes it unless it is wrapped.
+Both forms build the same config, but an aspect written as a function is missed by aspect detection (`hasAspect`, behind the "when Steam" guard; see below).
 
 ## `hasAspect` misses aspects written as functions
 
