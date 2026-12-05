@@ -64,9 +64,6 @@ in
               "keys/ssh/${home.userName}" = {
                 path = "${homeDirectory}/.ssh/id_ed25519";
               };
-              "keys/syncthing/hogwarts" = {
-                # No output path needed as services.syncthing.key will copy the file itself
-              };
             };
           };
       };
