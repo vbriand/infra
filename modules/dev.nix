@@ -1,8 +1,8 @@
 # Developer tooling for this repo:
 #   nix develop                          shell with commitlint, gh, jq, nix-diff, nixfmt, lefthook
 #   nix fmt                              format every .nix file
-#   nix flake check                      formatting, workflow lint, shared aspects naming no user or
-#                                        host, + evaluation of every host and home
+#   nix flake check                      formatting, workflow lint, shared aspects naming no user,
+#                                        host or host mount point, + evaluation of every host and home
 #   nix run .#compare-builds -- <ref>    compare every host and home build against a git ref
 #   nix run .#compare-builds -- --each <base>
 #                                        compare each commit in <base>..HEAD against its parent
@@ -25,6 +25,23 @@ let
     ++ lib.concatMap (host: lib.attrNames host.users) hosts
     ++ lib.concatMap (home: lib.splitString "@" home) (
       lib.concatMap lib.attrNames (lib.attrValues config.den.homes)
+    )
+  );
+
+  # Every host's own mount points, leaving out the standard ones every NixOS
+  # host has. A shared aspect that names one hard-codes that host's disk layout
+  # (docs/adr/0001).
+  standardMounts = [
+    "/"
+    "/boot"
+    "/home"
+    "/nix"
+  ];
+  hostMounts = lib.unique (
+    lib.filter (mount: !(lib.elem mount standardMounts) && !(lib.hasPrefix "/var/" mount)) (
+      lib.concatMap (nixos: lib.attrNames nixos.config.fileSystems) (
+        lib.attrValues (inputs.self.nixosConfigurations or { })
+      )
     )
   );
 in
@@ -72,6 +89,24 @@ in
                 echo "entity's identity or settings: docs/adr/0001-personal-data-lives-on-entities.md" >&2
                 exit 1
               fi
+              touch $out
+            '';
+
+        # A host's disk layout lives on its den entity too: a shared aspect reads a
+        # path from a host setting instead of naming the host's mount point.
+        shared-aspects-name-no-host-mount =
+          pkgs.runCommand "shared-aspects-name-no-host-mount" { nativeBuildInputs = [ pkgs.gnugrep ]; }
+            ''
+              cd ${inputs.self}/modules/aspects
+              ${lib.optionalString (hostMounts != [ ]) ''
+                if grep -rnF ${
+                  lib.concatMapStringsSep " " (mount: "-e ${lib.escapeShellArg mount}") hostMounts
+                } .; then
+                  echo "Shared aspects name a host's mount point (above). Read the path from a" >&2
+                  echo "host setting: docs/adr/0001-personal-data-lives-on-entities.md" >&2
+                  exit 1
+                fi
+              ''}
               touch $out
             '';
 

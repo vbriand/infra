@@ -13,7 +13,7 @@
       description = "Absolute paths of Steam library folders outside the user's Steam directory, backed up as Steam roots.";
       default = [ ];
       type = lib.types.listOf lib.types.externalPath;
-      example = [ "/mnt/games/SteamLibrary" ];
+      example = [ "/srv/games/SteamLibrary" ];
     };
 
     # A host fact, read from `home.host`: bound in standalone homes too.

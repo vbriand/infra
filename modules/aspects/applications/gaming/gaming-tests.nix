@@ -9,8 +9,8 @@
 
       failures = lib.debug.runTests {
         testGameModsFolderIsTheGameSubfolder = {
-          expr = gameModsFolder (homeWith "/mnt/games/mods") "psychonauts";
-          expected = "/mnt/games/mods/psychonauts";
+          expr = gameModsFolder (homeWith "/srv/games/mods") "psychonauts";
+          expected = "/srv/games/mods/psychonauts";
         };
         testGameModsFolderNullWithoutHostFolder = {
           expr = gameModsFolder (homeWith null) "psychonauts";
