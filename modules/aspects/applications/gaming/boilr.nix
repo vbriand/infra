@@ -1,5 +1,8 @@
+{ den, lib, ... }:
 {
   den.aspects.applications.gaming.boilr = {
+    includes = [ den.aspects.applications.gaming.steamgriddb ];
+
     nixos = { pkgs, ... }: {
       environment = {
         systemPackages = with pkgs; [
@@ -8,72 +11,81 @@
       };
     };
 
-    homeManager = { config, ... }: {
-      sops.templates."boilr/config.toml" = {
-        content = ''
-          debug = false
-          config_version = 1
-          blacklisted_games = [3465099058, 3189141097, 2359371798, 3459535138, 3863540611, 2901383340, 3703033866, 3851515050, 3262922216, 3903359044]
+    # Reached from a host's includes, so the user comes from `home`: a
+    # `user` argument isn't bound there and would skip this module.
+    homeManager =
+      { config, home, ... }:
+      let
+        inherit (home.user.settings.applications.gaming.steamgriddb) apiKeySecret;
+      in
+      {
+        sops = lib.mkIf (apiKeySecret != null) {
+          templates."boilr/config.toml" = {
+            content = ''
+              debug = false
+              config_version = 1
+              blacklisted_games = [3465099058, 3189141097, 2359371798, 3459535138, 3863540611, 2901383340, 3703033866, 3851515050, 3262922216, 3903359044]
 
-          [steamgrid_db]
-          enabled = true
-          auth_key = "${config.sops.placeholder."keys/api/sgdb"}"
-          prefer_animated = false
-          banned_images = []
-          only_download_boilr_images = false
-          allow_nsfw = false
+              [steamgrid_db]
+              enabled = true
+              auth_key = "${config.sops.placeholder.${apiKeySecret}}"
+              prefer_animated = false
+              banned_images = []
+              only_download_boilr_images = false
+              allow_nsfw = false
 
-          [steam]
-          create_collections = false
-          optimize_for_big_picture = false
-          stop_steam = true
-          start_steam = true
+              [steam]
+              create_collections = false
+              optimize_for_big_picture = false
+              stop_steam = true
+              start_steam = true
 
-          [bottles]
-          enabled = true
+              [bottles]
+              enabled = true
 
-          [epic_games]
-          enabled = false
-          safe_launch = []
+              [epic_games]
+              enabled = false
+              safe_launch = []
 
-          [flatpak]
-          enabled = false
+              [flatpak]
+              enabled = false
 
-          [gog]
-          enabled = false
-          create_symlinks = true
+              [gog]
+              enabled = false
+              create_symlinks = true
 
-          [heroic]
-          enabled = true
-          launch_games_through_heroic = []
-          default_launch_through_heroic = true
+              [heroic]
+              enabled = true
+              launch_games_through_heroic = []
+              default_launch_through_heroic = true
 
-          [itch]
-          enabled = false
-          create_symlinks = true
+              [itch]
+              enabled = false
+              create_symlinks = true
 
-          [legendary]
-          enabled = false
+              [legendary]
+              enabled = false
 
-          [lutris]
-          enabled = false
-          executable = "lutris"
-          flatpak = true
-          flatpak_image = "net.lutris.Lutris"
-          installed = true
+              [lutris]
+              enabled = false
+              executable = "lutris"
+              flatpak = true
+              flatpak_image = "net.lutris.Lutris"
+              installed = true
 
-          [origin]
-          enabled = false
+              [origin]
+              enabled = false
 
-          [uplay]
-          enabled = false
+              [uplay]
+              enabled = false
 
-          [minigalaxy]
-          enabled = false
-          create_symlinks = false
-        '';
-        path = "${config.xdg.configHome}/boilr/config.toml";
+              [minigalaxy]
+              enabled = false
+              create_symlinks = false
+            '';
+            path = "${config.xdg.configHome}/boilr/config.toml";
+          };
+        };
       };
-    };
   };
 }

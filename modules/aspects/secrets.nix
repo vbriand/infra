@@ -18,7 +18,7 @@ in
   };
 
   den.aspects.secrets = {
-    nixos = { config, ... }: {
+    nixos = { host, lib, ... }: {
       imports = [ inputs.sops-nix.nixosModules.sops ];
 
       sops = {
@@ -29,11 +29,10 @@ in
           keyFile = "/var/lib/sops-nix/key.txt";
           generateKey = true;
         };
-        secrets = {
-          "passwords/valou" = {
-            neededForUsers = true;
-          };
-        };
+        # Every user on the host gets its login password from the store.
+        secrets = lib.mapAttrs' (
+          _: user: lib.nameValuePair "passwords/${user.userName}" { neededForUsers = true; }
+        ) host.users;
       };
 
       services.openssh = {
@@ -47,7 +46,7 @@ in
       };
     };
 
-    provides.valou.homeManager =
+    homeManager =
       { home, ... }:
       {
         imports = [ inputs.sops-nix.homeManagerModules.sops ];
@@ -64,12 +63,6 @@ in
               "keys/ssh/${home.userName}" = {
                 path = "${homeDirectory}/.ssh/id_ed25519";
               };
-              "keys/syncthing/hogwarts" = {
-                # No output path needed as services.syncthing.key will copy the file itself
-              };
-              "keys/api/sgdb" = { };
-              "emails/mozilla" = { };
-              "emails/mazarine" = { };
             };
           };
       };

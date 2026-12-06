@@ -12,20 +12,13 @@
 
   den.aspects.applications.browsers.zen-browser = {
     homeManager =
-      { pkgs, ... }:
+      { lib, ... }:
       {
         imports = [ inputs.zen-browser.homeModules.beta ];
 
         programs.zen-browser = {
           enable = true;
           setAsDefaultBrowser = true;
-        };
-      };
-
-    provides.valou.homeManager =
-      { config, lib, ... }:
-      {
-        programs.zen-browser = {
           policies =
             let
               mkPluginUrl =
@@ -108,7 +101,10 @@
               };
             };
           profiles = {
-            valentin = {
+            default = {
+              # Pinned to the existing on-disk profile so browsing data stays
+              # put. Moving it to the name's directory is tracked in #31.
+              path = "valentin";
               isDefault = true;
               settings = {
                 "browser.download.useDownloadDir" = false;
@@ -116,7 +112,6 @@
                 "browser.translations.neverTranslateLanguages" = "fr,en";
                 "intl.regional_prefs.use_os_locales" = true;
                 "intl.locale.requested" = "en-GB";
-                "services.sync.username" = config.sops.secrets."emails/mozilla";
                 "services.sync.engine.workspaces" = true;
                 "zen.pinned-tab-manager.restore-pinned-tabs-to-pinned-url" = true;
                 "zen.view.compact.enable-at-startup" = true;

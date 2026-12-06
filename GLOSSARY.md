@@ -36,6 +36,10 @@ _Avoid_: Internal resolution, game resolution
 A Render size given as a factor of a Display mode, so the same game config fits any host's Main display.
 _Avoid_: Resolution scale, supersampling factor
 
+**Mods folder**:
+The folder that holds game mods that can't be fetched automatically (for example ones behind a Nexus Mods login), with one subfolder per game. Users put those mods there by hand. Every user of a host reaches the same Mods folder, wherever it is stored, and the games use the mods from there instead of each keeping a copy.
+_Avoid_: Mods dir, mod cache, mod stash
+
 ### Changes
 
 **Lock update**:

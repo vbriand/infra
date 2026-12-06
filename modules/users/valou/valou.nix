@@ -6,16 +6,17 @@
 }:
 {
   den.aspects.valou = {
-    includes = [
+    includes = with den.aspects; [
       den.batteries.define-user
       den.batteries.primary-user
-      den.aspects.applications.shells.fish
-      den.aspects.applications.terminals.ghostty
-      den.aspects.nh
-      den.aspects.applications.media.kodi
-      den.aspects.secrets
-      den.aspects.applications.networking.syncthing
-      den.aspects.applications.browsers.zen-browser
+      applications.shells.fish
+      applications.terminals.ghostty
+      nh
+      applications.media.kodi
+      secrets
+      applications.networking.syncthing
+      applications.browsers.zen-browser
+      applications.networking.ssh
     ];
 
     user =
@@ -54,7 +55,10 @@
       };
       includes = with den.aspects; [
         hardware.audio.effects
-        dev-tools.valou._
+        applications.development.editors.emacs
+        applications.development.editors.vscode
+        applications.development.vcs.git
+        applications.development.vcs.better-commits
         applications.gaming
         applications.gaming.ludusavi.daily-backup
         desktops.plasma
