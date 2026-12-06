@@ -11,7 +11,7 @@
       };
     };
 
-    provides.valou.homeManager =
+    homeManager =
       { home, ... }:
       {
         programs.nh = {

@@ -31,6 +31,8 @@
       };
     };
     roles = [ "gaming" ];
+    # The TV server on hogwarts' home network, for Kodi's PVR.
+    settings.applications.media.kodi.tvheadend.host = "libreelec";
     users = {
       valou = {
         roles = [ "gaming" ];

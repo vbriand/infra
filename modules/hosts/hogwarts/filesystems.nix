@@ -7,6 +7,14 @@
     };
   };
 
+  # The Steam library and the Mods folder, both on the /mnt/games disk below.
+  den.hosts.x86_64-linux.hogwarts.settings = {
+    applications.gaming.ludusavi.daily-backup.extraSteamLibraries = [
+      "/mnt/games/SteamLibrary"
+    ];
+    applications.gaming.modsFolder = "/mnt/games/mods";
+  };
+
   den.aspects.hogwarts = {
     nixos = {
       imports = [ inputs.disko.nixosModules.disko ];
