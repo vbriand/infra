@@ -72,3 +72,25 @@ nix eval --json '.#entities.hogwarts.users.valou.settings'
 ```
 
 Use it to check a setting's path and value before reading it from an aspect.
+
+## Every entity has every aspect's settings
+
+den's settings generator (`modules/schema/settings.nix`) walks the whole `den.aspects` tree, so every host and user has every aspect's `settings`, whether that aspect is included anywhere or not. Include an aspect for its class content: `steamgriddb` is included for the sops secret its `homeManager` declares, not to make its setting readable. A setting with nothing to configure on its own goes on the aspect it describes, or on a parent such as `applications.gaming` (`modsFolder`), never on an aspect added only to hold it.
+
+## An aspect can't read its own name
+
+den sets `name` and `meta.loc` on each aspect, but passes neither to the aspect's class modules or functions. When a value must match the aspect's name, such as a game's subfolder of the Mods folder, bind the name once and use it for both:
+
+```nix
+let
+  game = "psychonauts";
+in
+{
+  den.aspects.applications.gaming.games.${game}.homeManager =
+    { home, ... }:
+    let
+      gameMods = gameModsFolder home game;
+    in
+    { … };
+}
+```
