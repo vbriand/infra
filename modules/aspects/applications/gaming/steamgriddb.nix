@@ -1,8 +1,9 @@
 { lib, ... }:
 {
   # The user's SteamGridDB API key, shared by every tool that fetches
-  # artwork from SteamGridDB. Those tools include this aspect and read its
-  # setting to render their own config.
+  # artwork from SteamGridDB. Those tools read its setting to render their own
+  # config, and include this aspect for the sops secret it declares: the
+  # setting exists on every user whether or not the aspect is included.
   den.aspects.applications.gaming.steamgriddb = {
     settings.apiKeySecret = lib.mkOption {
       description = ''
