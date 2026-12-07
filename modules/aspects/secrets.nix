@@ -23,7 +23,7 @@ in
 
       sops = {
         defaultSopsFile = "${secretsPath}/secrets.yaml";
-        validateSopsFiles = false;
+        validateSopsFiles = true;
         age = {
           sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
           keyFile = "/var/lib/sops-nix/key.txt";
@@ -58,7 +58,7 @@ in
           {
             age.keyFile = "${homeDirectory}/.config/sops/age/keys.txt";
             defaultSopsFile = "${secretsPath}/secrets.yaml";
-            validateSopsFiles = false;
+            validateSopsFiles = true;
             secrets = {
               "keys/ssh/${home.userName}" = {
                 path = "${homeDirectory}/.ssh/id_ed25519";
