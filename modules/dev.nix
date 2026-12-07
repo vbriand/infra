@@ -11,6 +11,7 @@
 #                                        identity, displays)
 #   nix run .#commitlint -- --from <ref> lint commit messages (the commit-msg hook and CI run it)
 #   nix run .#lock-changes <old> <new>   list the inputs that differ between two flake.locks
+#   nix run .#lock-secrets               Lock update of nix-secrets, with the SSH key loaded from sops
 {
   config,
   inputs,
@@ -126,25 +127,31 @@ in
         # secrets file only when it builds a manifest, and evaluation doesn't
         # build. One missing key fails the whole manifest at activation, so a
         # host or home would lose every secret, not just the new one.
-        sops-manifests = pkgs.linkFarm "sops-manifests" (
-          lib.concatLists (
-            lib.mapAttrsToList (name: nixos: [
-              {
-                name = "${name}-system";
-                path = nixos.config.system.build.sops-nix-manifest;
-              }
-              {
-                name = "${name}-users";
-                path = nixos.config.system.build.sops-nix-users-manifest;
-              }
-            ]) nixosConfigs
-          )
-          # The home manifest is only reachable through the script that installs it.
-          ++ lib.mapAttrsToList (name: home: {
-            name = "home-${name}";
-            path = lib.head home.config.systemd.user.services.sops-nix.Service.ExecStart;
-          }) homes
-        );
+        sops-manifests =
+          let
+            hostManifests = lib.concatMap (nixos: [
+              nixos.config.system.build.sops-nix-manifest
+              nixos.config.system.build.sops-nix-users-manifest
+            ]) (lib.attrValues nixosConfigs);
+            # The home manifest is only reachable through the script that installs it.
+            homeScripts = lib.mapAttrs (
+              _: home: lib.head home.config.systemd.user.services.sops-nix.Service.ExecStart
+            ) homes;
+          in
+          pkgs.runCommand "sops-manifests" { nativeBuildInputs = [ pkgs.gnugrep ]; } ''
+            # Naming each manifest here is what makes Nix build it.
+            : ${lib.concatStringsSep " " hostManifests}
+            ${lib.concatStrings (
+              lib.mapAttrsToList (name: script: ''
+                if ! grep -qE '/nix/store/[a-z0-9]{32}-manifest\.json' ${script}; then
+                  echo "${name}: the sops-nix user service no longer runs a manifest from its" >&2
+                  echo "ExecStart, so its secrets go unchecked: update sops-manifests." >&2
+                  exit 1
+                fi
+              '') homeScripts
+            )}
+            touch $out
+          '';
 
         # sops-nix rejects a secret whose value isn't a string only when it installs
         # it, and the manifest check can't see values. Each encrypted value carries
@@ -218,6 +225,17 @@ in
         };
 
       # Used by the lefthook pre-commit hook.
+      packages.lock-secrets = pkgs.writeShellApplication {
+        name = "lock-secrets";
+        runtimeInputs = with pkgs; [
+          git
+          jq
+          openssh
+          sops
+        ];
+        text = builtins.readFile ./dev/lock-secrets.sh;
+      };
+
       packages.check-staged = pkgs.writeShellApplication {
         name = "check-staged";
         runtimeInputs = [ pkgs.git ];
