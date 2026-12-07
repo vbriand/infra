@@ -46,6 +46,10 @@ _Avoid_: Mods dir, mod cache, mod stash
 Moving the repo's pinned inputs forward to newer versions. It changes what a host would get, but no host runs it until an Upgrade.
 _Avoid_: Bump, flake update, auto-update
 
+**Checkout**:
+A user's copy of this repo on a host, kept in their home. The user's Upgrades on that host build from it.
+_Avoid_: Flake path, repo path, working copy, clone
+
 **Upgrade**:
-Switching a host to the configuration currently in the repo. It is always started by hand on the host.
+Switching a host, or a user's home on it, to the configuration in a Checkout. It is always started by hand on the host.
 _Avoid_: Update (of a host), rebuild, deploy
