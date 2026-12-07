@@ -1,5 +1,5 @@
 # Unit tests for the helpers in settings.nix, run by `nix flake check`.
-{ aspectSettingsType, ... }:
+{ settingsOf, settingsRejected, ... }:
 {
   perSystem =
     { pkgs, lib, ... }:
@@ -8,24 +8,6 @@
         type = lib.types.str;
         default = "default";
       };
-
-      # The settings an entity gets for the aspect tree `aspects`, with
-      # `values` set on it.
-      settingsOf =
-        aspects: values:
-        (lib.evalModules {
-          modules = [
-            {
-              options.settings = lib.mkOption {
-                type = aspectSettingsType aspects;
-                default = { };
-              };
-              config.settings = values;
-            }
-          ];
-        }).config.settings;
-      rejects =
-        aspects: values: !(builtins.tryEval (builtins.deepSeq (settingsOf aspects values) null)).success;
 
       failures = lib.debug.runTests {
         testPathMirrorsAspectPath = {
@@ -65,7 +47,7 @@
           expected.git.email = "default";
         };
         testSettingOnAnAspectWithoutSettingsIsRejected = {
-          expr = rejects { ghostty.homeManager = { }; } { ghostty.font = "mono"; };
+          expr = settingsRejected { ghostty.homeManager = { }; } { ghostty.font = "mono"; };
           expected = true;
         };
         # A `settings` key inside class content or a structural key is not
