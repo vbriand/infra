@@ -16,9 +16,9 @@ There is one silent exception: for an aspect reached through `valou.provides.hog
 Read entity facts inside the class module, and leave the aspect itself a plain attrset:
 
 ```nix
-den.aspects.nh = {
-  homeManager = { home, config, ... }: {
-    programs.nh.flake = "${config.home.homeDirectory}/${home.user.settings.nh.checkout}";
+den.aspects.example = {
+  homeManager = { home, ... }: {
+    programs.example.author = home.user.identity.displayName;
   };
 };
 ```
