@@ -102,9 +102,6 @@
             };
           profiles = {
             default = {
-              # Pinned to the existing on-disk profile so browsing data stays
-              # put. Moving it to the name's directory is tracked in #31.
-              path = "valentin";
               isDefault = true;
               settings = {
                 "browser.download.useDownloadDir" = false;
