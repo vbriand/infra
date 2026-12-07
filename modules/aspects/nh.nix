@@ -1,5 +1,24 @@
+{ lib, ... }:
 {
   den.aspects.nh = {
+    settings.checkout = lib.mkOption {
+      description = ''
+        The user's Checkout on this host, relative to their home. When null,
+        nh has no default flake.
+      '';
+      default = null;
+      # Relative to the home and never leaving it: no leading `/` or `~`, no `..`.
+      type = lib.types.nullOr (
+        lib.types.addCheck lib.types.str (
+          path:
+          !(lib.hasPrefix "/" path)
+          && !(lib.hasPrefix "~" path)
+          && !(lib.elem ".." (lib.splitString "/" path))
+        )
+      );
+      example = "Projects/infra";
+    };
+
     nixos = {
       programs.nh = {
         enable = true;
@@ -12,11 +31,14 @@
     };
 
     homeManager =
-      { home, ... }:
+      { home, config, ... }:
+      let
+        inherit (home.user.settings.nh) checkout;
+      in
       {
         programs.nh = {
           enable = true;
-          flake = "/home/${home.userName}/Projects/infra";
+          flake = lib.mkIf (checkout != null) "${config.home.homeDirectory}/${checkout}";
         };
       };
   };

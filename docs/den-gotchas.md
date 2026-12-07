@@ -17,8 +17,8 @@ Read entity facts inside the class module, and leave the aspect itself a plain a
 
 ```nix
 den.aspects.nh = {
-  homeManager = { home, ... }: {
-    programs.nh.flake = "/home/${home.userName}/Projects/infra";
+  homeManager = { home, config, ... }: {
+    programs.nh.flake = "${config.home.homeDirectory}/${home.user.settings.nh.checkout}";
   };
 };
 ```

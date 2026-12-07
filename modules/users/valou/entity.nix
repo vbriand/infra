@@ -31,6 +31,8 @@
           path = "~/.local/state/steam/userdata/config/grid";
         };
       };
+
+      nh.checkout = "Projects/infra";
     };
   };
 }

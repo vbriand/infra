@@ -6,7 +6,7 @@ This repo is built on den. Before writing or debugging aspects, query den's docs
 
 `gh`, `nixfmt` and the other tools in `modules/dev.nix` are only on PATH inside the dev shell: run them as `nix develop -c <tool>`.
 
-An Upgrade builds `~/Projects/infra` as checked out there. To try a worktree's branch on this host first, Upgrade with `nh home switch <worktree>` (or `nh os switch <worktree>`).
+An Upgrade builds valou's Checkout (`~/Projects/infra`) as checked out there. To try a worktree's branch on this host first, Upgrade with `nh home switch <worktree>` (or `nh os switch <worktree>`).
 
 ## Agent skills
 
