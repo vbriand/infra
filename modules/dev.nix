@@ -11,6 +11,7 @@
 #                                        identity, displays)
 #   nix run .#commitlint -- --from <ref> lint commit messages (the commit-msg hook and CI run it)
 #   nix run .#lock-changes <old> <new>   list the inputs that differ between two flake.locks
+#   nix run .#lock-secrets               Lock update of nix-secrets, with the SSH key loaded from sops
 {
   config,
   inputs,
@@ -224,6 +225,17 @@ in
         };
 
       # Used by the lefthook pre-commit hook.
+      packages.lock-secrets = pkgs.writeShellApplication {
+        name = "lock-secrets";
+        runtimeInputs = with pkgs; [
+          git
+          jq
+          openssh
+          sops
+        ];
+        text = builtins.readFile ./dev/lock-secrets.sh;
+      };
+
       packages.check-staged = pkgs.writeShellApplication {
         name = "check-staged";
         runtimeInputs = [ pkgs.git ];
