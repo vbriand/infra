@@ -47,6 +47,14 @@ Something included directly on a user, rather than under `provides.<host>`, lose
 
 To add options to every `programs.steam.config.apps.<id>` entry, as the `gamemode` default in `steam.nix` does, declare `attrsOf (lib.types.submoduleWith { modules = [ … ]; })`. `lib.types.submodule` fails with `conflicting shorthandOnlyDefinesConfig values`.
 
+## A new secret needs a Lock update of nix-secrets
+
+sops-nix reads secrets from the nix-secrets revision pinned in `flake.lock`, not from what was pushed to nix-secrets. When it installs secrets (at activation for a host, at login for a home), sops-nix checks every declared secret before installing any of them. So a key missing from the pinned `secrets.yaml` installs **none** of that host's or home's secrets: for valou@hogwarts, the SSH key, the Syncthing key and every template went missing along with the new one.
+
+When an aspect starts reading a new secret, push it to nix-secrets first, then do a Lock update of nix-secrets (`nix flake update nix-secrets`) in the same commit. With `validateSopsFiles` on, building a sops manifest fails on a missing key. The `sops-manifests` check (`modules/dev.nix`) builds every manifest, so `nix flake check` and the pre-commit hook catch it before an Upgrade does. Evaluating a host or home alone doesn't, and neither does `compare-builds`.
+
+Store every value as a string, even a number such as an account ID (`sops set secrets.yaml '["ids"]["steam"]' '"123"'`). sops-nix rejects any other type with "the value of key '…' is not a string" at install time, again installing none of the secrets. Building the manifest can't see the encrypted values, but each one carries its type in plain text, so the `sops-string-values` check fails on any non-string.
+
 ## The flake only sees tracked files
 
 New files are invisible to the flake until they are in the index: stage them with a full `git add`. Nix builds the working tree, so uncommitted changes can hide a broken commit. The pre-commit hook (`nix run .#check-staged`) checks the staged tree instead.
