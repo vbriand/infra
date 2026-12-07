@@ -1,5 +1,17 @@
 {
   "permissions": {
     "allow": ["Bash(nix eval:*)"]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo test | gpg --clearsign --batch --pinentry-mode error >/dev/null 2>&1 || echo \"GPG agent cache is cold, so commits cannot be signed. Before starting work, ask the user to warm it with: ! echo | gpg --clearsign >/dev/null\""
+          }
+        ]
+      }
+    ]
   }
 }
