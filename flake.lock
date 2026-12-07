@@ -240,10 +240,10 @@
     "nix-secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1796503958,
-        "narHash": "sha256-WRHd1N8YNf4BmdURkM5PzfofrrbzrHZLc+ynYuUQ6Iw=",
+        "lastModified": 1796606187,
+        "narHash": "sha256-Gol4ga5rBjAaEhOPba/gP9DDg40MZhrpiCAwEHcg3NI=",
         "ref": "master",
-        "rev": "17a6aba67569f2fcd7b2c75d6481defc83c5478c",
+        "rev": "f9882808974a800749ff38562cab50a8760da866",
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/vbriand/nix-secrets"

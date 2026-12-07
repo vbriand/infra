@@ -2,7 +2,8 @@
 #   nix develop                          shell with commitlint, gh, jq, nix-diff, nixfmt, lefthook
 #   nix fmt                              format every .nix file
 #   nix flake check                      formatting, workflow lint, shared aspects naming no user,
-#                                        host or host mount point, + evaluation of every host and home
+#                                        host or host mount point, + evaluation of every host and home,
+#                                        + every sops manifest and value checked against the pinned secrets
 #   nix run .#compare-builds -- <ref>    compare every host and home build against a git ref
 #   nix run .#compare-builds -- --each <base>
 #                                        compare each commit in <base>..HEAD against its parent
@@ -58,6 +59,9 @@ in
       # Standalone homes aren't checked by `nix flake check` itself; nixosConfigurations are.
       homes = lib.filterAttrs (_: home: home.pkgs.stdenv.hostPlatform.system == system) (
         inputs.self.homeConfigurations or { }
+      );
+      nixosConfigs = lib.filterAttrs (_: nixos: nixos.pkgs.stdenv.hostPlatform.system == system) (
+        inputs.self.nixosConfigurations or { }
       );
     in
     {
@@ -117,6 +121,45 @@ in
             lib.mapAttrs (_: home: builtins.unsafeDiscardStringContext home.activationPackage.drvPath) homes
           )
         );
+
+        # sops-nix checks that every declared secret's key exists in the pinned
+        # secrets file only when it builds a manifest, and evaluation doesn't
+        # build. One missing key fails the whole manifest at activation, so a
+        # host or home would lose every secret, not just the new one.
+        sops-manifests = pkgs.linkFarm "sops-manifests" (
+          lib.concatLists (
+            lib.mapAttrsToList (name: nixos: [
+              {
+                name = "${name}-system";
+                path = nixos.config.system.build.sops-nix-manifest;
+              }
+              {
+                name = "${name}-users";
+                path = nixos.config.system.build.sops-nix-users-manifest;
+              }
+            ]) nixosConfigs
+          )
+          # The home manifest is only reachable through the script that installs it.
+          ++ lib.mapAttrsToList (name: home: {
+            name = "home-${name}";
+            path = lib.head home.config.systemd.user.services.sops-nix.Service.ExecStart;
+          }) homes
+        );
+
+        # sops-nix rejects a secret whose value isn't a string only when it installs
+        # it, and the manifest check can't see values. Each encrypted value carries
+        # its type in plain text, so any type but a string (or a comment) fails here.
+        sops-string-values =
+          pkgs.runCommand "sops-string-values" { nativeBuildInputs = [ pkgs.gnugrep ]; }
+            ''
+              if grep -nE 'ENC\[[^]]*,type:[a-z]+\]' ${inputs.nix-secrets}/secrets.yaml \
+                | grep -vE ',type:(str|comment)\]'; then
+                echo "The pinned nix-secrets store a value above as a non-string, which" >&2
+                echo "sops-nix rejects at install time: re-store it as a string." >&2
+                exit 1
+              fi
+              touch $out
+            '';
       };
 
       devShells.default = pkgs.mkShell {
