@@ -4,7 +4,6 @@
 {
   den,
   lib,
-  aspectSettingsType,
   ...
 }:
 let
@@ -54,6 +53,22 @@ let
         ) children;
     };
 
+  aspectSettingsType = aspects: types.submodule (nodeModule aspects);
+
+  settingsOf =
+    aspects: values:
+    (lib.evalModules {
+      modules = [
+        {
+          options.settings = mkOption {
+            type = aspectSettingsType aspects;
+            default = { };
+          };
+          config.settings = values;
+        }
+      ];
+    }).config.settings;
+
   settings = {
     options.settings = mkOption {
       type = aspectSettingsType (den.aspects or { });
@@ -64,7 +79,15 @@ let
 in
 {
   # The type of an entity's settings for an aspect tree.
-  _module.args.aspectSettingsType = aspects: types.submodule (nodeModule aspects);
+  _module.args.aspectSettingsType = aspectSettingsType;
+
+  # For tests: the settings an entity gets for the aspect tree `aspects`, with
+  # `values` set on it, e.g. `settingsOf { inherit (den.aspects) nh; } { nh.checkout = "x"; }`.
+  _module.args.settingsOf = settingsOf;
+
+  # For tests: whether `values` fail to evaluate as settings for `aspects`.
+  _module.args.settingsRejected =
+    aspects: values: !(builtins.tryEval (builtins.deepSeq (settingsOf aspects values) null)).success;
 
   den.reservedKeys = [ "settings" ];
 

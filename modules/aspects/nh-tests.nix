@@ -1,24 +1,11 @@
 # Unit tests for the nh aspect's settings, run by `nix flake check`.
-{ den, aspectSettingsType, ... }:
+{ den, settingsRejected, ... }:
 {
   perSystem =
     { pkgs, lib, ... }:
     let
-      # A user's nh settings with `checkout` set.
-      settingsWith =
-        checkout:
-        (lib.evalModules {
-          modules = [
-            {
-              options.settings = lib.mkOption {
-                type = aspectSettingsType { inherit (den.aspects) nh; };
-                default = { };
-              };
-              config.settings.nh.checkout = checkout;
-            }
-          ];
-        }).config.settings.nh;
-      accepts = checkout: (builtins.tryEval (builtins.deepSeq (settingsWith checkout) true)).success;
+      accepts =
+        checkout: !(settingsRejected { inherit (den.aspects) nh; } { nh = { inherit checkout; }; });
 
       failures = lib.debug.runTests {
         testCheckoutAcceptsPathInHome = {
