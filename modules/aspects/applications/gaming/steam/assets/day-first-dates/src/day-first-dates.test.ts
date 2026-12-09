@@ -62,3 +62,11 @@ test("with an empty locale list, a US English default puts the day first", () =>
   const { Date } = patchedRealm();
   assert.equal(new Date(ninthOfDecember).toLocaleDateString([], dayMonthYear), "9 Dec 2026");
 });
+
+// The Store asks for English in the account's country (en-FR in Steam). Where
+// ICU has no data for that country, it falls back to US English; Node's ICU
+// lacks en-BR the way Steam's lacks en-FR.
+test("the Store's English-in-your-country dates put the day first where ICU falls back to US English", () => {
+  const { Date } = patchedRealm();
+  assert.equal(new Date(ninthOfDecember).toLocaleDateString(["en-BR", "en-BR"], dayMonthYear), "9 Dec 2026");
+});
