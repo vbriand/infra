@@ -33,7 +33,7 @@ When something needs to detect an aspect, keep that aspect a plain attrset. For 
 
 ## `policy.when` treats functions as policies
 
-`den.lib.policy.when pred [ … ]` routes any function item to the policy path, so an aspect written as a function (`{ home, ... }:`) is misclassified. Wrap each item in `den.lib.policy.include`; `whenSteam` in `modules/aspects/applications/gaming/steam.nix` does this.
+`den.lib.policy.when pred [ … ]` routes any function item to the policy path, so an aspect written as a function (`{ home, ... }:`) is misclassified. Wrap each item in `den.lib.policy.include`; `whenSteam` in `modules/aspects/applications/gaming/steam/steam.nix` does this.
 
 A bare `policy.include` straight in an `includes` list, with no `when` around it, is dropped.
 

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://raw.githubusercontent.com/SteamClientHomebrew/Millennium/main/src/sys/plugin-schema.json",
+  "name": "day-first-dates",
+  "common_name": "Day-first dates",
+  "description": "Writes the dates Steam formats in English day first (9 Dec 2026), with 24-hour times.",
+  "version": "1.0.0",
+  "useBackend": false
+}
