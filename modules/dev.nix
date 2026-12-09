@@ -177,6 +177,9 @@ in
           lefthook
           nix-diff
           nixfmt
+          # The Millennium plugins: npm, their tests, and npmDepsHash updates.
+          nodejs_24
+          prefetch-npm-deps
         ];
         # Reinstalling keeps the store path baked into .git/hooks current.
         shellHook = ''

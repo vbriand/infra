@@ -4,7 +4,7 @@ pre-commit:
     # Formatting, evaluation of every host and home, and every sops manifest
     # checked against the pinned secrets, on the staged tree only.
     flake-check:
-      glob: "*.{nix,lock,sh,json,yml}"
+      glob: "*.{nix,lock,sh,json,yml,ts,tsx,mjs}"
       run: nix run .#check-staged
 
 commit-msg:
