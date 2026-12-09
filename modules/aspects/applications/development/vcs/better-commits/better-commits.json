@@ -185,7 +185,7 @@
     "worktrees": {
         "enable": true,
         "base_path": "..",
-        "folder_template": "{{repo_name}}-{{ticket}}-{{branch_description}}"
+        "folder_template": "{{repo_name}}-{{ticket}}-{{scope}}-{{branch_description}}"
     },
     "overrides": {}
 }
