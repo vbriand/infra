@@ -8,6 +8,10 @@ This repo is built on den. Before writing or debugging aspects, query den's docs
 
 An Upgrade builds valou's Checkout (`~/Projects/infra`) as checked out there. To try a worktree's branch on this host first, Upgrade with `nh home switch <worktree>` (or `nh os switch <worktree>`).
 
+## Steam plugins
+
+Before changing or debugging a Millennium plugin (`modules/aspects/applications/gaming/steam/assets/`), read `docs/steam-plugins.md`: its unit tests run on Node's ICU, not Steam's, and it covers inspecting Steam live.
+
 ## Agent skills
 
 ### Issue tracker
