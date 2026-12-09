@@ -4,8 +4,9 @@ name: lock-update
 # Merging it changes no host; each host takes it at its next Upgrade.
 on:
   schedule:
-    # Friday 20:00 UTC, so the PR is waiting at the weekend.
-    - cron: "0 20 * * 5"
+    # Tuesday and Friday 20:00 UTC: twice a week keeps inputs fresh and each
+    # Lock update small, and Friday's PR is waiting at the weekend.
+    - cron: "0 20 * * 2,5"
   workflow_dispatch:
 
 permissions:
