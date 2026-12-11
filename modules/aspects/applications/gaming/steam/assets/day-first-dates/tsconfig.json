@@ -1,0 +1,17 @@
+// Type-checks everything, tests included. Millennium's build uses the
+// tsconfig.json in frontend/ and webkit/, which extend this one.
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true
+  },
+  "include": ["src", "frontend/index.tsx", "webkit/index.tsx"]
+}

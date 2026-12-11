@@ -1,0 +1,11 @@
+// Millennium's build reads this file; it compiles, so it emits and leaves
+// the tests out.
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
+    "types": []
+  },
+  "include": ["index.tsx", "../src/day-first-dates.ts"]
+}

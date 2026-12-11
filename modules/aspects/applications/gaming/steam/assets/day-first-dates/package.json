@@ -1,0 +1,15 @@
+{
+  "name": "day-first-dates",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "millennium-ttc --build prod --no-update",
+    "typecheck": "tsc -p .",
+    "test": "LC_ALL=en_US.UTF-8 node --test 'src/*.test.ts'"
+  },
+  "devDependencies": {
+    "@steambrew/ttc": "3.3.7",
+    "@types/node": "^24",
+    "typescript": "~5.9.3"
+  }
+}

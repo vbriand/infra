@@ -1,4 +1,5 @@
 {
+  dayFirstDatesPlugin,
   den,
   inputs,
   lib,
@@ -135,6 +136,32 @@
           onSteamRunning = "close";
           defaultCompatTool = "Proton-GE";
         };
+
+        # Steam formats its own dates month-first in English; this plugin puts
+        # the day first. Millennium keeps the enabled plugins in a config file
+        # it rewrites itself, so the plugin is added to that list rather than
+        # the file being managed. Millennium creates the file on first launch.
+        xdg.dataFile."millennium/plugins/day-first-dates".source = dayFirstDatesPlugin pkgs;
+        home.activation.enableDayFirstDates =
+          let
+            jq = lib.getExe pkgs.jq;
+          in
+          config.lib.dag.entryAfter [ "writeBoundary" ] ''
+            config=${lib.escapeShellArg "${config.xdg.configHome}/millennium/config.json"}
+            if [[ -f $config ]] && ! ${jq} -e '.plugins.enabledPlugins | index("day-first-dates")' "$config" >/dev/null; then
+              if [[ -v DRY_RUN ]]; then
+                echo "Would enable the day-first-dates Millennium plugin in $config"
+              else
+                tmp=$(mktemp "$config.XXXXXX")
+                chmod --reference="$config" "$tmp"
+                if ${jq} '.plugins.enabledPlugins += ["day-first-dates"]' "$config" >"$tmp"; then
+                  mv "$tmp" "$config"
+                else
+                  rm -f "$tmp"
+                fi
+              fi
+            fi
+          '';
 
         sops.secrets = lib.mkIf (userIdSecret != null) { ${userIdSecret} = { }; };
 
