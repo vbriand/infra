@@ -6,7 +6,6 @@
 }:
 {
   flake-file.inputs = {
-    millennium.url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
     steam-config-nix = {
       url = "github:different-name/steam-config-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -42,12 +41,10 @@
     user.extraGroups = [ "gamemode" ];
 
     nixos = { pkgs, ... }: {
-      nixpkgs.overlays = [ inputs.millennium.overlays.default ];
-
       programs = {
         steam = {
           enable = true;
-          package = pkgs.millennium-steam;
+          package = pkgs.steamWithMillennium;
           remotePlay.openFirewall = true; # Open ports in the firewall for Steam Remote Play
           dedicatedServer.openFirewall = true; # Open ports in the firewall for Source Dedicated Server
           localNetworkGameTransfers.openFirewall = true; # Open ports in the firewall for Steam Local Network Game Transfers
