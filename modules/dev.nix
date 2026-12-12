@@ -4,7 +4,8 @@
 #   nix flake check                      formatting, workflow lint, shared aspects naming no user,
 #                                        host or host mount point, + evaluation of every host and home,
 #                                        + every sops manifest and value checked against the pinned secrets
-#   nix run .#compare-builds -- <ref>    compare every host and home build against a git ref
+#   nix run .#compare-builds -- <ref>    compare every host and home build, and the entities,
+#                                        against a git ref
 #   nix run .#compare-builds -- --each <base>
 #                                        compare each commit in <base>..HEAD against its parent
 #   nix eval --json .#entities.<host>    what den resolved for a host and its users (settings,
@@ -188,6 +189,7 @@ in
         name = "compare-builds";
         runtimeInputs = with pkgs; [
           coreutils
+          diffutils
           gawk
           git
           gnugrep

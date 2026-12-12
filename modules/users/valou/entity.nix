@@ -30,6 +30,7 @@
 
   # valou on hogwarts.
   den.hosts.x86_64-linux.hogwarts.users.valou = {
+    # Only roles the host also has apply (modules/classes.nix).
     roles = [ "gaming" ];
 
     settings.applications.networking.syncthing = {

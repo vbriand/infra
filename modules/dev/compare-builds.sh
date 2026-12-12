@@ -1,7 +1,10 @@
 # Compares every host's NixOS build and every home-manager build in the
-# working tree against a git ref (default: HEAD). Prints "identical" per build,
-# or a trimmed nix-diff of what changed, then repeats every build's verdict at
-# the end so `| tail` shows them all. Exits 1 if anything differs.
+# working tree against a git ref (default: HEAD), then the `entities` output
+# (the facts den resolved for each host and user), which can change without any
+# build changing, for example a setting moved to a path no aspect reads. Prints
+# "identical" per build and for entities, or a trimmed diff of what changed, then
+# repeats every verdict at the end so `| tail` shows them all. Exits 1 if
+# anything differs.
 #
 # With `--each <base>`, compares every commit in <base>..HEAD against its
 # parent instead, one line per commit, evaluating each commit once. Use it
@@ -35,6 +38,11 @@ targets() {
     jq -r '.[] | "homeConfigurations.\"\(.)\".activationPackage.drvPath"'
 }
 
+# Prints the flake's `entities` output as sorted JSON.
+entities_of() {
+  nix eval --json "$1#entities" 2>/dev/null | jq -S .
+}
+
 label_of() {
   echo "$1" | sed -E 's/^([a-zA-Z]+)\."([^"]+)".*/\1 \2/'
 }
@@ -45,6 +53,8 @@ snapshot() {
     drv="$(nix eval --raw "$1#$target" 2>/dev/null)" || drv=BROKEN
     printf '%s\t%s\n' "$(label_of "$target")" "$drv"
   done < <(targets "$1" | sort -u) | sort
+  ent="$(entities_of "$1" | sha256sum | cut -d ' ' -f 1)" || ent=BROKEN
+  printf 'entities\t%s\n' "$ent"
 }
 
 if [ "${1:-}" = "--each" ]; then
@@ -115,6 +125,20 @@ while read -r target; do
     status=1
   fi
 done < <(targets "$root" | sort -u)
+
+if ! entities_of "$tmp/ref" >"$tmp/entities-before"; then
+  verdict "entities: missing or broken at $ref"
+  status=1
+elif ! entities_of "$root" >"$tmp/entities-after"; then
+  verdict "entities: broken in the working tree"
+  status=1
+elif cmp -s "$tmp/entities-before" "$tmp/entities-after"; then
+  verdict "entities: identical"
+else
+  verdict "entities: DIFFERS"
+  diff -u "$tmp/entities-before" "$tmp/entities-after" | tail -n +3 | cut -c1-160 | head -n 40 || true
+  status=1
+fi
 
 echo
 echo "summary against $ref:"

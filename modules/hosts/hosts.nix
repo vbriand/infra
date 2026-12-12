@@ -30,6 +30,7 @@
         refreshRate = 60;
       };
     };
+    # Only roles its users also have apply to them (modules/classes.nix).
     roles = [ "gaming" ];
     # The TV server on hogwarts' home network, for Kodi's PVR.
     settings.applications.media.kodi.tvheadend.host = "libreelec";
