@@ -33,6 +33,11 @@
     # Only roles the host also has apply (modules/classes.nix).
     roles = [ "gaming" ];
 
+    settings.hardware.monitor.brightness = {
+      games = 100;
+      desktop = 40;
+    };
+
     settings.applications.networking.syncthing = {
       keySecret = "keys/syncthing/hogwarts";
       devices.Gringotts.id = "ANJBTRA-BXCRHCH-HDMWTWZ-3F2BRR3-SS7R4TW-KNM3L7F-WTTDOTP-TCASSAG";

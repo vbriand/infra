@@ -7,6 +7,7 @@
     displays.main = {
       connector = "DP-3";
       edid = "DEL 41721 808728396 37 2026 0";
+      serial = "B69R7K4";
       scale = 1.25;
       modes = {
         native = {
