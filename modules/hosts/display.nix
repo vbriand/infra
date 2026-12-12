@@ -41,6 +41,16 @@ in
                   example = "DP-3";
                 };
                 inherit edid;
+                serial = lib.mkOption {
+                  description = ''
+                    The serial number ddcutil matches with `--sn` to reach this
+                    display over DDC/CI: the EDID's text serial, not the binary
+                    one in `edid`. When null, nothing controls it over DDC/CI.
+                  '';
+                  default = null;
+                  type = lib.types.nullOr lib.types.str;
+                  example = "B69R7K4";
+                };
                 scale = lib.mkOption {
                   description = "The desktop's scale factor on this display.";
                   type = lib.types.numbers.positive;

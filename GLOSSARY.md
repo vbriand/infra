@@ -36,6 +36,14 @@ _Avoid_: Default mode, standard mode
 An optional Display mode of the Main display that trades resolution for a higher refresh rate, for competitive games.
 _Avoid_: Fast mode, dual mode, low-res mode
 
+**Game brightness**:
+The brightness a User wants on a host's Main display while one of their games runs under GameMode. It is a share of what that panel can do, so the same User may want a different value on each host.
+_Avoid_: Gaming mode, game mode
+
+**Desktop brightness**:
+The brightness a User wants on a host's Main display the rest of the time.
+_Avoid_: Desktop mode, normal brightness
+
 ### Games
 
 **Render size**:
