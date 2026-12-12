@@ -13,7 +13,7 @@
       secrets
       applications.networking.ssh
       applications.networking.syncthing
-      hardware.monitor
+      hardware.display
     ];
 
     nixos =
@@ -117,19 +117,5 @@
         # https://www.reddit.com/r/linuxquestions/comments/lmhqkm/zramctl_reports_81mb_used_swapon_reports_900mb/
         zramSwap.enable = true;
       };
-
-    # Host provides default home environment for its users
-    # (appears to be broken at the moment)
-    /*
-      provides.to-users = { user, ... }: {
-        hardware.i2c.enable = true; # Allow changing the monitor's brightness
-        users.users.${user.name}.extraGroups = [ "i2c" ];
-        homeManager =
-          { pkgs, ... }:
-          {
-            home.packages = [ pkgs.vim ];
-          };
-      };
-    */
   };
 }

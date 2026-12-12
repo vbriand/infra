@@ -33,7 +33,7 @@ When something needs to detect an aspect, keep that aspect a plain attrset. For 
 
 ## The `user` class only reaches users from aspects they include
 
-`user.extraGroups = [ "i2c" ];` in `hardware.monitor`, an aspect hogwarts includes directly, dropped `i2c` from valou silently. Steam's `user.extraGroups` works only because valou reaches Steam through their role. In an aspect a host includes, set user facts from the `nixos` module over `host.users`, as `hardware.monitor` does. Don't make the aspect a function, because the settings generator (`modules/schema/settings.nix`) only walks plain attrsets.
+`user.extraGroups = [ "i2c" ];` in `hardware.display`, an aspect hogwarts includes directly, dropped `i2c` from valou silently. Steam's `user.extraGroups` works only because valou reaches Steam through their role. In an aspect a host includes, set user facts from the `nixos` module over `host.users`, as `hardware.display` does. Don't make the aspect a function, because the settings generator (`modules/schema/settings.nix`) only walks plain attrsets.
 
 ## `policy.when` treats functions as policies
 

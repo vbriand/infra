@@ -1,4 +1,4 @@
-# Unit tests for the monitor aspect's settings, run by `nix flake check`.
+# Unit tests for the display aspect's settings, run by `nix flake check`.
 { den, settingsRejected, ... }:
 {
   perSystem =
@@ -7,7 +7,7 @@
       accepts =
         games:
         !(settingsRejected { inherit (den.aspects) hardware; } {
-          hardware.monitor.brightness = { inherit games; };
+          hardware.display.brightness = { inherit games; };
         });
 
       failures = lib.debug.runTests {
@@ -34,10 +34,10 @@
       };
     in
     {
-      checks.monitor-settings =
+      checks.display-settings =
         if failures == [ ] then
-          pkgs.writeText "monitor-settings-tests" "ok"
+          pkgs.writeText "display-settings-tests" "ok"
         else
-          throw "monitor settings tests failed:\n${lib.generators.toPretty { } failures}";
+          throw "display settings tests failed:\n${lib.generators.toPretty { } failures}";
     };
 }

@@ -94,7 +94,7 @@
       let
         inherit (home.user.settings.applications.gaming.steamgriddb) apiKeySecret;
         inherit (home.user.settings.applications.gaming.steam) userIdSecret;
-        inherit (home.user.settings.hardware.monitor) brightness;
+        inherit (home.user.settings.hardware.display) brightness;
         main = home.host.displays.main;
         # Brightness is only set when the Main display is reachable over DDC/CI
         # and the user wants both values.

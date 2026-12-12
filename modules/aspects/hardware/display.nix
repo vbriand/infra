@@ -14,7 +14,7 @@ let
     };
 in
 {
-  den.aspects.hardware.monitor = {
+  den.aspects.hardware.display = {
     # Set on the User on a host: the same share looks different on each panel.
     settings.brightness = {
       games = brightness "while one of the user's games runs under GameMode (Game brightness)";
