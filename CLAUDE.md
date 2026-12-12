@@ -2,6 +2,8 @@
 
 This repo is built on den. Before writing or debugging aspects, query den's docs with Context7 (`/denful/den`) and read `docs/den-gotchas.md`, which covers the silent failures the docs don't mention. Context7 may serve another den version's docs: when it disagrees with the code or lacks a feature, read the pinned version's docs under `$(nix flake archive --json | jq -r .inputs.den.path)/docs/src/content/docs/`. To check a refactor, run `nix run .#compare-builds -- <ref>`.
 
+Before settling a design's settings, tests or names, read `CODING_STANDARDS.md`: its rules bind design choices, not only review.
+
 ## Dev shell
 
 `gh`, `nixfmt` and the other tools in `modules/dev.nix` are only on PATH inside the dev shell: run them as `nix develop -c <tool>`.

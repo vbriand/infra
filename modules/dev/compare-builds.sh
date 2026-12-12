@@ -120,8 +120,15 @@ while read -r target; do
     verdict "$label: identical"
   else
     verdict "$label: DIFFERS"
+    # Environment bodies (whole build scripts, up to their closing '') would
+    # fill the 40 lines: keep only which derivations and inputs changed.
     # head closes the pipe early; under pipefail the SIGPIPE would end the loop.
-    nix-diff --color never --skip-already-compared "$before" "$after" | cut -c1-160 | head -n 40 || true
+    nix-diff --color never --skip-already-compared "$before" "$after" |
+      awk '
+        skip { if ($0 ~ /^ *'"''"'$/) skip = 0; next }
+        { print }
+        /The environments do not match:/ { skip = 1; print "        (environment differs)" }
+      ' | cut -c1-160 | head -n 40 || true
     status=1
   fi
 done < <(targets "$root" | sort -u)
