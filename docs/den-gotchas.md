@@ -71,6 +71,14 @@ nix eval --json '.#homeConfigurations."valou@hogwarts".config.programs.steam.con
 
 The app id is the `programs.steam.config.apps."<id>"` key in the game's aspect.
 
+## Reading a package as a host gets it
+
+A host's `pkgs` carries its overlays and `allowUnfree`, which a hand-built `import inputs.nixpkgs { … }` misses. Read packages through the host instead:
+
+```sh
+nix eval --raw '.#nixosConfigurations.hogwarts.pkgs.steamWithMillennium.name'
+```
+
 ## Reading what den resolved for a host or user
 
 den's entities aren't part of any built configuration, so a wrong `identity` or `settings` value only shows through its effect. The `entities` flake output (`modules/schema/entities.nix`) exposes each host's `displays` and `settings`, and each of its users' `identity` and `settings`:
