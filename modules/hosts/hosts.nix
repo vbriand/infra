@@ -1,7 +1,7 @@
-# Defines all hosts + users + homes.
-# Then config their aspects in as many files you want.
+# Defines all hosts + homes; each User is listed on its hosts in
+# modules/users/<name>/entity.nix. Their aspects live in other files.
 {
-  # valou user at hogwarts host.
+  # hogwarts host; valou is listed on it in modules/users/valou/entity.nix.
   den.hosts.x86_64-linux.hogwarts = {
     # Dell AW3926QW, a dual-mode panel (schema in display.nix).
     displays.main = {
@@ -33,11 +33,6 @@
     roles = [ "gaming" ];
     # The TV server on hogwarts' home network, for Kodi's PVR.
     settings.applications.media.kodi.tvheadend.host = "libreelec";
-    users = {
-      valou = {
-        roles = [ "gaming" ];
-      };
-    };
   };
 
   # Define a standalone home-manager for valou.

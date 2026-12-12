@@ -4,6 +4,16 @@ Declarative configuration for valou's machines and the games run on them.
 
 ## Language
 
+### People
+
+**User**:
+A person who logs into one or more hosts, with the facts that are true of them on all of those hosts (who they are, what they own, how they work).
+_Avoid_: Account, login, member
+
+**User on a host**:
+What a User has on one host they log into: their login there, plus the facts that are only true on that host. A host decides which Users it has.
+_Avoid_: Host user, local user
+
 ### Displays
 
 **Main display**:
