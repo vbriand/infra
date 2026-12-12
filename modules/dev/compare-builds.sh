@@ -1,6 +1,7 @@
 # Compares every host's NixOS build and every home-manager build in the
 # working tree against a git ref (default: HEAD). Prints "identical" per build,
-# or a trimmed nix-diff of what changed. Exits 1 if anything differs.
+# or a trimmed nix-diff of what changed, then repeats every build's verdict at
+# the end so `| tail` shows them all. Exits 1 if anything differs.
 #
 # With `--each <base>`, compares every commit in <base>..HEAD against its
 # parent instead, one line per commit, evaluating each commit once. Use it
@@ -86,27 +87,36 @@ if ! git diff --quiet "$ref" -- flake.lock; then
   echo "note: flake.lock differs from $ref, so builds may differ for that reason alone"
 fi
 
+# Prints a build's verdict and keeps it for the summary.
+verdict() {
+  echo "$1"
+  echo "$1" >>"$tmp/summary"
+}
+
 status=0
 while read -r target; do
   label="$(label_of "$target")"
   if ! before="$(drv_path "$tmp/ref" "$target")"; then
-    echo "$label: missing or broken at $ref"
+    verdict "$label: missing or broken at $ref"
     status=1
     continue
   fi
   if ! after="$(drv_path "$root" "$target")"; then
-    echo "$label: broken in the working tree"
+    verdict "$label: broken in the working tree"
     status=1
     continue
   fi
   if [ "$before" = "$after" ]; then
-    echo "$label: identical"
+    verdict "$label: identical"
   else
-    echo "$label: DIFFERS"
+    verdict "$label: DIFFERS"
     # head closes the pipe early; under pipefail the SIGPIPE would end the loop.
     nix-diff --color never --skip-already-compared "$before" "$after" | cut -c1-160 | head -n 40 || true
     status=1
   fi
 done < <(targets "$root" | sort -u)
 
+echo
+echo "summary against $ref:"
+sed 's/^/  /' "$tmp/summary"
 exit "$status"
