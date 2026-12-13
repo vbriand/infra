@@ -93,6 +93,14 @@ nix eval --json '.#entities.hogwarts.users.valou.settings'
 
 Use it to check a setting's path and value before reading it from an aspect.
 
+To see which aspects a host resolves and through which include, its users' scopes included, read its aspect tree:
+
+```sh
+nix eval --raw '.#entities.hogwarts.aspectTree'
+```
+
+Each aspect is listed under the one that includes it: `hardware/audio/effects` under `valou/hogwarts` means it comes from valou's `provides.hogwarts`. A game included through a `whenSteam` guard is listed at the top level, because den records no includes on the guard. The `unreached-aspects` check (`modules/schema/aspects.nix`) fails on an aspect of this repo with content of its own that no host or home resolves. It reads the same lists, so it can't see content that is resolved but dropped on the way, such as a user's `nixos` content outside `provides.<host>` (see "Host content from a user needs `provides.<host>` and `mutual-provider`" above).
+
 ## Every entity has every aspect's settings
 
 den's settings generator (`modules/schema/settings.nix`) walks the whole `den.aspects` tree, so every host and user has every aspect's `settings`, whether that aspect is included anywhere or not. Include an aspect for its class content: `steamgriddb` is included for the sops secret its `homeManager` declares, not to make its setting readable. A setting with nothing to configure on its own goes on the aspect it describes, or on a parent such as `applications.gaming` (`modsFolder`), never on an aspect added only to hold it.
