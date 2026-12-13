@@ -2,7 +2,8 @@
 # working tree against a git ref (default: HEAD), then the `entities` output
 # (the facts den resolved for each host and user), which can change without any
 # build changing, for example a setting moved to a path no aspect reads. Prints
-# "identical" per build and for entities, or a trimmed diff of what changed, then
+# "identical" per build and for entities, or a trimmed diff of what changed
+# followed by the installed packages added or removed, then
 # repeats every verdict at the end so `| tail` shows them all. Exits 1 if
 # anything differs.
 #
@@ -41,6 +42,48 @@ targets() {
 # Prints the flake's `entities` output as sorted JSON.
 entities_of() {
   nix eval --json "$1#entities" 2>/dev/null | jq -S .
+}
+
+# Maps a build target to the attribute of the package set it installs
+# (system-path for a host, home-manager-path for a home).
+package_set_of() {
+  case "$1" in
+    nixosConfigurations.*) echo "${1%.config.system.build.toplevel.drvPath}.config.system.path.drvPath" ;;
+    homeConfigurations.*) echo "${1%.activationPackage.drvPath}.config.home.path.drvPath" ;;
+  esac
+}
+
+# Prints the store paths a package set's derivation installs, sorted, once each.
+store_paths_of() {
+  nix derivation show "$1" 2>/dev/null |
+    jq -r '.derivations[].structuredAttrs.chosenOutputs[].paths[]' | sort -u
+}
+
+# Prints store paths' names without their hash, sorted, once each.
+names_of() {
+  sed -E 's|^/nix/store/[a-z0-9]{32}-||' "$1" | sort -u
+}
+
+# Prints the packages a build installs that were added or removed, which
+# nix-diff hides in the package set's environment.
+package_changes() {
+  local attr before_set after_set
+  attr="$(package_set_of "$1")"
+  before_set="$(nix eval --raw "$tmp/ref#$attr" 2>/dev/null)" || return 0
+  after_set="$(nix eval --raw "$root#$attr" 2>/dev/null)" || return 0
+  [ "$before_set" != "$after_set" ] || return 0
+  store_paths_of "$before_set" >"$tmp/paths-before"
+  store_paths_of "$after_set" >"$tmp/paths-after"
+  echo "  installed packages:"
+  if ! diff --old-line-format='    - %L' --new-line-format='    + %L' --unchanged-line-format='' \
+    <(names_of "$tmp/paths-before") <(names_of "$tmp/paths-after"); then
+    return 0
+  fi
+  if cmp -s "$tmp/paths-before" "$tmp/paths-after"; then
+    echo "    unchanged (only their order or duplicate entries changed)"
+  else
+    echo "    same names (a package's build changed)"
+  fi
 }
 
 label_of() {
@@ -129,6 +172,7 @@ while read -r target; do
         { print }
         /The environments do not match:/ { skip = 1; print "        (environment differs)" }
       ' | cut -c1-160 | head -n 40 || true
+    package_changes "$target"
     status=1
   fi
 done < <(targets "$root" | sort -u)
