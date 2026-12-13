@@ -51,24 +51,20 @@ in
       };
 
     homeManager =
-      { home, ... }:
+      { home, config, ... }:
       {
         imports = [ inputs.sops-nix.homeManagerModules.sops ];
 
-        sops =
-          let
-            homeDirectory = "/home/${home.userName}";
-          in
-          {
-            age.keyFile = "${homeDirectory}/.config/sops/age/keys.txt";
-            defaultSopsFile = "${secretsPath}/secrets.yaml";
-            validateSopsFiles = true;
-            secrets = {
-              "keys/ssh/${home.userName}" = {
-                path = "${homeDirectory}/.ssh/id_ed25519";
-              };
+        sops = {
+          age.keyFile = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
+          defaultSopsFile = "${secretsPath}/secrets.yaml";
+          validateSopsFiles = true;
+          secrets = {
+            "keys/ssh/${home.userName}" = {
+              path = "${config.home.homeDirectory}/.ssh/id_ed25519";
             };
           };
+        };
       };
   };
 }
