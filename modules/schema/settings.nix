@@ -3,20 +3,17 @@
 # `home.user.settings.<aspect path>` or `home.host.settings.<aspect path>`.
 {
   den,
+  isAspectKey,
   lib,
   ...
 }:
 let
   inherit (lib) mkOption types;
-  inherit (den.lib.aspects.fx.keyClassification) isStructuralKey;
 
   # den's aspect-settings generator (guides/aspect-settings): one submodule per
   # aspect-tree node that leads to a `settings` block, so settings paths mirror
   # aspect paths.
-  #
-  # Keys that are pipeline machinery, class content or quirk data,
-  # never child aspects.
-  skipKey = k: isStructuralKey k || (den.classes or { }) ? ${k} || (den.quirks or { }) ? ${k};
+  skipKey = k: !(isAspectKey k);
 
   # `settings` is either a bare attrset of options, or a module with
   # options / config / imports.

@@ -1,0 +1,131 @@
+# Which aspects reach a host or home, and through which include.
+#
+# den skips an aspect nothing includes without a word, so a dropped include
+# shows only as config missing from the build. The `unreached-aspects` check
+# fails on any aspect of this repo with content of its own that no host or
+# home resolves. `nix eval --raw .#entities.<host>.aspectTree` (entities.nix)
+# shows the include path to each aspect a host resolves, its users' included.
+{
+  config,
+  den,
+  inputs,
+  lib,
+  ...
+}:
+let
+  inherit (den.lib.aspects.fx.keyClassification) isStructuralKey;
+
+  # Whether a key of an aspect names a child aspect, rather than pipeline
+  # machinery, class content or quirk data.
+  isAspectKey = k: !(isStructuralKey k || (den.classes or { }) ? ${k} || (den.quirks or { }) ? ${k});
+
+  # The "a/b/c" identities of every aspect in `aspects` with content of its own:
+  # a class module or includes. Namespaces such as `applications`, which only
+  # hold other aspects, have none.
+  aspectsWithContent =
+    aspects:
+    let
+      hasContent =
+        node:
+        lib.any (k: (den.classes or { }) ? ${k}) (builtins.attrNames node)
+        || (builtins.isList (node.includes or null) && node.includes != [ ]);
+      walk =
+        path: node:
+        lib.optional (hasContent node) (lib.concatStringsSep "/" path)
+        ++ lib.concatLists (
+          lib.mapAttrsToList (k: walk (path ++ [ k ])) (
+            lib.filterAttrs (k: v: isAspectKey k && builtins.isAttrs v) node
+          )
+        );
+    in
+    lib.concatLists (lib.mapAttrsToList (k: walk [ k ]) aspects);
+
+  # An entity's resolved aspects as an indented tree, one identity per line under
+  # the aspect that includes it. `nodes` is the entity's flat list, each node
+  # carrying its `identity` and its resolved `includes`. An include has no
+  # identity of its own: it is its namespace (`meta.aspect-chain`) and `name`.
+  # Only nodes `expand` accepts have their includes read or start a tree; the
+  # others show only where an accepted node includes them. An anonymous node
+  # that includes nothing, such as an empty guard, is left out.
+  aspectTree =
+    { nodes, expand }:
+    let
+      byIdentity = lib.listToAttrs (map (node: lib.nameValuePair node.identity node) nodes);
+      # An anonymous include's chain is null, and its name already is its identity.
+      identityOf =
+        child:
+        lib.concatStringsSep "/" ((lib.defaultTo [ ] (child.meta.aspect-chain or null)) ++ [ child.name ]);
+      childrenOf =
+        node: lib.sort (a: b: a < b) (map identityOf (lib.optionals (expand node.identity) node.includes));
+      included = lib.genAttrs (lib.concatMap childrenOf nodes) (_: true);
+      roots = lib.filter (
+        identity:
+        let
+          node = byIdentity.${identity};
+        in
+        !(included ? ${identity})
+        && expand identity
+        && (!lib.hasInfix "<" identity || childrenOf node != [ ])
+      ) (lib.attrNames byIdentity);
+      render =
+        depth: identity:
+        [ "${lib.strings.replicate depth "  "}${identity}" ]
+        ++ lib.concatMap (render (depth + 1)) (
+          lib.optionals (byIdentity ? ${identity}) (childrenOf byIdentity.${identity})
+        );
+    in
+    lib.concatLines (lib.concatMap (render 0) roots);
+
+  # The top-level aspects defined under this repo's modules/, leaving out den's
+  # own (batteries, `wsl-host-aspect`, each home's entity aspect).
+  definedHere = lib.filterAttrs (
+    _: aspect: lib.hasPrefix "${inputs.self.outPath}/modules/" (aspect.meta.file or "")
+  ) den.aspects;
+
+  # den throws while computing the includes of some of its own nodes (`default`,
+  # its batteries, anonymous host and user nodes), so only this repo's are read.
+  isDefinedHere = identity: definedHere ? ${lib.head (lib.splitString "/" identity)};
+
+  hostTree =
+    host:
+    aspectTree {
+      nodes = host.hasAspect.allAspects;
+      expand = isDefinedHere;
+    };
+
+  entities = lib.concatMap lib.attrValues (
+    lib.attrValues config.den.hosts ++ lib.attrValues config.den.homes
+  );
+
+  # A host's list holds its users' scopes too, which is where a game behind a
+  # `whenSteam` guard shows up.
+  reached = lib.genAttrs (lib.concatMap (
+    entity: map (node: node.identity) entity.hasAspect.allAspects
+  ) entities) (_: true);
+
+  unreached = lib.filter (id: !(reached ? ${id})) (aspectsWithContent definedHere);
+in
+{
+  _module.args = {
+    inherit
+      isAspectKey
+      aspectsWithContent
+      aspectTree
+      hostTree
+      ;
+  };
+
+  perSystem =
+    { pkgs, ... }:
+    {
+      checks.unreached-aspects =
+        if unreached == [ ] then
+          pkgs.writeText "unreached-aspects" "ok"
+        else
+          throw ''
+            No host or home includes these aspects, so den drops their content without a word:
+            ${lib.concatMapStrings (id: "  ${id}\n") unreached}
+            Include each where it belongs (a host's includes, or a user's provides.<host>),
+            or delete it. `nix eval --raw .#entities.<host>.aspectTree` shows what a host gets.'';
+    };
+}
