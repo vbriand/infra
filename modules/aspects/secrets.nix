@@ -18,33 +18,37 @@ in
   };
 
   den.aspects.secrets = {
-    nixos = { host, lib, ... }: {
-      imports = [ inputs.sops-nix.nixosModules.sops ];
+    nixos =
+      { host, lib, ... }:
+      let
+        # The host decrypts its secrets with its SSH host key, the
+        # recipient nix-secrets encrypts to for it.
+        hostKeyPath = "/etc/ssh/ssh_host_ed25519_key";
+      in
+      {
+        imports = [ inputs.sops-nix.nixosModules.sops ];
 
-      sops = {
-        defaultSopsFile = "${secretsPath}/secrets.yaml";
-        validateSopsFiles = true;
-        age = {
-          sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
-          keyFile = "/var/lib/sops-nix/key.txt";
-          generateKey = true;
+        sops = {
+          defaultSopsFile = "${secretsPath}/secrets.yaml";
+          validateSopsFiles = true;
+          age.sshKeyPaths = [ hostKeyPath ];
+          # Every user on the host gets its login password from the store.
+          secrets = lib.mapAttrs' (
+            _: user: lib.nameValuePair "passwords/${user.userName}" { neededForUsers = true; }
+          ) host.users;
         };
-        # Every user on the host gets its login password from the store.
-        secrets = lib.mapAttrs' (
-          _: user: lib.nameValuePair "passwords/${user.userName}" { neededForUsers = true; }
-        ) host.users;
-      };
 
-      services.openssh = {
-        enable = true;
-        hostKeys = [
-          {
-            path = "/etc/ssh/ssh_host_ed25519_key";
-            type = "ed25519";
-          }
-        ];
+        # Generate the host key without running an SSH server.
+        services.openssh = {
+          generateHostKeys = true;
+          hostKeys = [
+            {
+              path = hostKeyPath;
+              type = "ed25519";
+            }
+          ];
+        };
       };
-    };
 
     homeManager =
       { home, ... }:
