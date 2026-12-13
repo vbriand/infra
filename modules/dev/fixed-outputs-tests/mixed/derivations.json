@@ -1,0 +1,50 @@
+{
+  "version": 4,
+  "derivations": {
+    "01gkd1214ikz3nva9k3gpm647zbfzxcq-geoclue-2.8.2_fish-completions.drv": {
+      "name": "geoclue-2.8.2_fish-completions",
+      "outputs": {
+        "out": {
+          "path": "7ra5q68pw9z33zf2syh34f9njs7cj4zz-geoclue-2.8.2_fish-completions"
+        }
+      }
+    },
+    "0qsv99f3f64xm4jfg8bqdmh6p8n0n75l-sops-install-secrets-0.0.1-go-modules.drv": {
+      "name": "sops-install-secrets-0.0.1-go-modules",
+      "outputs": {
+        "out": {
+          "hash": "sha256-5cItEpjESOn7kd9el/zGVx5BlNSaO/ebwuO2le4iuHs=",
+          "method": "nar"
+        }
+      }
+    },
+    "fx2did26p6r78pb67y7h8k278hkxaymq-sops-install-secrets-0.0.1.drv": {
+      "name": "sops-install-secrets-0.0.1",
+      "outputs": {
+        "out": {
+          "path": "10qi0pw9nb0kdn8p0x8q8v8an1g185ib-sops-install-secrets-0.0.1"
+        },
+        "unittest": {
+          "path": "wfsbirfx62lv9siszpr4aw2w336a66sw-sops-install-secrets-0.0.1-unittest"
+        }
+      }
+    },
+    "jklm42kaym26vph69zq67hxszmvwdsgp-teamspeak6-client-6.0.0-beta5.2.drv": {
+      "name": "teamspeak6-client-6.0.0-beta5.2",
+      "outputs": {
+        "out": {
+          "path": "087zqfmf6acqwbpcai1y031xq2sp7yak-teamspeak6-client-6.0.0-beta5.2"
+        }
+      }
+    },
+    "p3yc44n5y0m9xiavg0lpmlzf1b6vqbb2-teamspeak-client.tar.xz.drv": {
+      "name": "teamspeak-client.tar.xz",
+      "outputs": {
+        "out": {
+          "hash": "sha256-QsxGxjH8K6poZ2L9yeixWX93RvpKSwR14bgzLIxX3S8=",
+          "method": "flat"
+        }
+      }
+    }
+  }
+}
