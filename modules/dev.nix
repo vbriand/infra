@@ -13,6 +13,8 @@
 #   nix run .#commitlint -- --from <ref> lint commit messages (the commit-msg hook and CI run it)
 #   nix run .#lock-changes <old> <new>   list the inputs that differ between two flake.locks
 #   nix run .#lock-secrets               Lock update of nix-secrets, with the SSH key loaded from sops
+#   nix run .#fetch-uncached-sources     download every source the binary cache can't provide
+#                                        (CI's `sources` workflow, with an empty store)
 {
   config,
   inputs,

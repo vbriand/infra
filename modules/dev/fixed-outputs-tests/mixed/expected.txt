@@ -1,0 +1,2 @@
+/nix/store/0qsv99f3f64xm4jfg8bqdmh6p8n0n75l-sops-install-secrets-0.0.1-go-modules.drv
+/nix/store/p3yc44n5y0m9xiavg0lpmlzf1b6vqbb2-teamspeak-client.tar.xz.drv
