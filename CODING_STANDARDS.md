@@ -22,6 +22,10 @@ Conventions to check in review. Formatting and evaluation are already enforced b
 - **Names and comments use `GLOSSARY.md`'s terms**, and avoid the words it lists under _Avoid_: a Display mode, not a "resolution"; the Main display, not "the monitor".
 - **`GLOSSARY.md` follows its own _Avoid_ lists**: a definition never uses its own term's avoided words to name the thing it defines (the Main display is not "the primary display"). Using one to describe a part is fine, as "resolution" does in Display mode.
 
+## Packages
+
+- **A temporary override of a nixpkgs package** (to stand in for a fix nixpkgs hasn't merged) goes inline in the aspect that installs it, not in an overlay. It applies only while `pkgs.<name>.version` equals the broken version, and otherwise `throw`s a message naming its file, so the Lock update that brings the fix also removes the override. A comment links the upstream fix. Compare versions by equality, not `lib.versionOlder`: Nix ranks `6.0.0` below `6.0.0-beta5.3`, so a stable release would slip past.
+
 ## Shared helpers
 
 - **Helpers that aren't aspects are flake-parts module arguments** (`_module.args.<name>`), defined next to what they serve: `dag` in `dendritic.nix`, `whenSteam` in `steam.nix`, `gamescopeWrapper` and `scaledSize` in `gamescope.nix`. A helper's name says what it returns.
