@@ -67,8 +67,8 @@ in
                     # process, so we need to replace them with proper forward slashes before extracting it
                     postFetch = ''
                       # "7z rn" doesn't work if the zip file doesn't have an extension, so we need to add
-                      # one as downloadToTemp = true; names $downloadedFile as "$TMPDIR/file"
-                      renamed="$TMPDIR/$downloadedFile.zip"
+                      # one as downloadToTemp = true; names $downloadedFile as "$TMPDIR/file", a full path
+                      renamed="$downloadedFile.zip"
                       mv "$downloadedFile" "$renamed"
                       pairs=$(7z l "$renamed" | awk '{ n=$6 } n ~ /\\/ && n !~ /\\$/ { print n, gensub(/\\/,"/","g",n) }' | paste -s)
                       if [ -n "$pairs" ]; then
