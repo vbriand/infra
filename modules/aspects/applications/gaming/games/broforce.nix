@@ -8,7 +8,7 @@
         place = {
           ".".source = pkgs.fetchzip {
             # https://github.com/p1xel8ted/UltrawideFixes/releases/tag/Broforce
-            url = "https://github.com/p1xel8ted/UltrawideFixes/releases/download/Broforce/Broforce_v0.1.0_BepInEx.zip";
+            url = "https://github.com/p1xel8ted/UltrawideFixes/releases/download/Broforce/01.Broforce_v0.1.0_BepInEx.zip";
             hash = "sha256-1P8rEuKkPNYK7Fffgd0zsKQardqbpxHlQvrvCeF5vQA=";
             stripRoot = false;
           };
