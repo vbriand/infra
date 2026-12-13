@@ -13,6 +13,7 @@
       secrets
       applications.networking.ssh
       applications.networking.syncthing
+      hardware.audio
       hardware.display
     ];
 
