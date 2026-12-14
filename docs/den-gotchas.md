@@ -99,13 +99,47 @@ nix eval --json '.#entities.hogwarts.users.valou.settings'
 
 Use it to check a setting's path and value before reading it from an aspect.
 
-To see which aspects a host resolves and through which include, its users' scopes included, read its aspect tree:
+To find who includes an aspect, or which aspects a host resolves and through which include, its users' scopes included, read its aspect tree rather than grepping `includes`, which misses roles and `provides`:
 
 ```sh
 nix eval --raw '.#entities.hogwarts.aspectTree'
 ```
 
 Each aspect is listed under the one that includes it: `hardware/audio/effects` under `valou/hogwarts` means it comes from valou's `provides.hogwarts`. A game included through a `whenSteam` guard is listed at the top level, because den records no includes on the guard. The `unreached-aspects` check (`modules/schema/aspects.nix`) fails on an aspect of this repo with content of its own that no host or home resolves. It reads the same lists, so it can't see content that is resolved but dropped on the way, such as a user's `nixos` content outside `provides.<host>` (see "Host content from a user needs `provides.<host>` and `mutual-provider`" above).
+
+## Probing whether content lands
+
+When den's docs don't settle whether some content reaches a build (a `policy.when` guard, an include across scopes), probe it before designing on it: the guard gotcha above contradicts den's reference. Add a throwaway module that puts a marker in each class you care about, with a negative control that must stay absent:
+
+```nix
+# modules/zz-probe.nix: stage it with `git add -N` so the flake sees it.
+{ den, ... }:
+let
+  probe = name: ref:
+    den.lib.policy.when ({ hasAspect, ... }: hasAspect ref) {
+      homeManager.xdg.configFile."probe-${name}".text = name;
+      nixos.environment.etc."probe-${name}".text = name;
+    };
+in
+{
+  den.aspects.zzprobeAbsent = { }; # the negative control, included nowhere
+  den.aspects.applications.gaming.steam.includes = [
+    (probe "display" den.aspects.hardware.display)
+    (probe "absent" den.aspects.zzprobeAbsent)
+  ];
+}
+```
+
+Then list the markers that landed in the home and in the host:
+
+```sh
+nix eval --json '.#homeConfigurations."valou@hogwarts".config.xdg.configFile' \
+  --apply 'f: builtins.filter (n: builtins.substring 0 5 n == "probe") (builtins.attrNames f)'
+nix eval --json '.#nixosConfigurations.hogwarts.config.environment.etc' \
+  --apply 'f: builtins.filter (n: builtins.substring 0 5 n == "probe") (builtins.attrNames f)'
+```
+
+Remove it with `git rm --cached modules/zz-probe.nix && rm modules/zz-probe.nix`, and record a surprising result as a gotcha here, with the den revision from `flake.lock`.
 
 ## Every entity has every aspect's settings
 

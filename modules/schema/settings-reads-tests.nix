@@ -1,0 +1,118 @@
+# Unit tests for the helpers in settings-reads.nix, run by `nix flake check`.
+{
+  settingsReadsIn,
+  aspectPathOf,
+  foreignSettingsReads,
+  ...
+}:
+{
+  perSystem =
+    { pkgs, lib, ... }:
+    let
+      include = chain: name: {
+        meta = {
+          aspect-chain = chain;
+          inherit name;
+        };
+      };
+
+      aspects = {
+        applications.gaming = {
+          steam.includes = [
+            (include [ "applications" "gaming" ] "steamgriddb")
+            # A policy or guard, which names no aspect.
+            (_: [ ])
+          ];
+          steamgriddb = { };
+        };
+        hardware.display = { };
+      };
+
+      failures = lib.debug.runTests {
+        testReadsThroughUserAndHost = {
+          expr = settingsReadsIn ''
+            inherit (home.user.settings.applications.gaming.steam) userIdSecret;
+            root = home.host.settings.applications.gaming.modsFolder;
+          '';
+          expected = [
+            "applications.gaming.steam"
+            "applications.gaming.modsFolder"
+          ];
+        };
+        # A placeholder in a comment is not a read.
+        testPlaceholderIsNoRead = {
+          expr = settingsReadsIn "read `home.user.settings.<path>`";
+          expected = [ ];
+        };
+        testFileNamesItsAspect = {
+          expr = aspectPathOf "applications/gaming/steam.nix";
+          expected = "applications.gaming.steam";
+        };
+        testFolderFileNamesItsFolder = {
+          expr = aspectPathOf "applications/development/vcs/git/git.nix";
+          expected = "applications.development.vcs.git";
+        };
+        testTopLevelFile = {
+          expr = aspectPathOf "nh.nix";
+          expected = "nh";
+        };
+        testOwnAndNestedReadsPass = {
+          expr = foreignSettingsReads aspects {
+            "applications/gaming/steam.nix" = ''
+              home.user.settings.applications.gaming.steam.userIdSecret
+              home.user.settings.applications.gaming.steam.nested.knob
+            '';
+          };
+          expected = [ ];
+        };
+        testIncludedReadPasses = {
+          expr = foreignSettingsReads aspects {
+            "applications/gaming/steam.nix" = "home.user.settings.applications.gaming.steamgriddb";
+          };
+          expected = [ ];
+        };
+        testForeignReadFails = {
+          expr = foreignSettingsReads aspects {
+            "applications/gaming/steam.nix" = "home.user.settings.hardware.display.brightness";
+          };
+          expected = [
+            {
+              file = "applications/gaming/steam.nix";
+              read = "hardware.display.brightness";
+            }
+          ];
+        };
+        # A sibling sharing a prefix is not nested in the aspect.
+        testPrefixSiblingFails = {
+          expr = foreignSettingsReads aspects {
+            "applications/gaming/steam.nix" = "home.user.settings.applications.gaming.steamgriddbx";
+          };
+          expected = [
+            {
+              file = "applications/gaming/steam.nix";
+              read = "applications.gaming.steamgriddbx";
+            }
+          ];
+        };
+        # Including an aspect doesn't let its includer read a parent's settings.
+        testParentReadFails = {
+          expr = foreignSettingsReads aspects {
+            "applications/gaming/steam.nix" = "home.host.settings.applications.gaming.modsFolder";
+          };
+          expected = [
+            {
+              file = "applications/gaming/steam.nix";
+              read = "applications.gaming.modsFolder";
+            }
+          ];
+        };
+      };
+    in
+    {
+      checks.settings-reads-helpers =
+        if failures == [ ] then
+          pkgs.writeText "settings-reads-helpers-tests" "ok"
+        else
+          throw "settings-reads helpers tests failed:\n${lib.generators.toPretty { } failures}";
+    };
+}
