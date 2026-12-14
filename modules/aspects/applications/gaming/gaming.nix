@@ -33,6 +33,8 @@
           heroic
           protonplus
         ];
+        # Room for the shader caches games build, so they aren't rebuilt.
+        variables.MESA_SHADER_CACHE_MAX_SIZE = "12G";
       };
 
       services = {

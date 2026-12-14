@@ -44,6 +44,16 @@ _Avoid_: Gaming mode, game mode
 The brightness a User wants on a host's Main display the rest of the time.
 _Avoid_: Desktop mode, normal brightness
 
+### Keyboards
+
+**Keyboard layout**:
+The layout printed on the keys of a host's keyboard. A host has one, whichever Users log into it.
+_Avoid_: Keymap, physical layout
+
+**Typing layout**:
+A layout a User can switch to with a hotkey instead of their host's Keyboard layout, which stays active by default. The keys type it by position, whatever is printed on them. The input method is what switches between the two, not a layout itself.
+_Avoid_: Alternate layout, preferred layout
+
 ### Games
 
 **Render size**:

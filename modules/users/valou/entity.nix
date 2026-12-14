@@ -20,6 +20,8 @@
         }
       ];
 
+      i18n.input-method.typingLayout = "fr-ergol";
+
       applications.gaming.steamgriddb.apiKeySecret = "keys/api/sgdb";
       applications.gaming.steam.userIdSecret = "ids/steam";
 
