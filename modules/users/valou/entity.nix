@@ -33,7 +33,7 @@
     # Only roles the host also has apply (modules/classes.nix).
     roles = [ "gaming" ];
 
-    settings.hardware.display.brightness = {
+    settings.applications.gaming.gamemode.brightness = {
       games = 100;
       desktop = 40;
     };

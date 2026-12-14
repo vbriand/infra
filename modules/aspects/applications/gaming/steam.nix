@@ -23,6 +23,7 @@
   den.aspects.applications.gaming.steam = {
     includes = with den.aspects.applications.gaming; [
       boilr
+      gamemode
       steamgriddb
     ];
 
@@ -38,8 +39,6 @@
       example = "ids/steam";
     };
 
-    user.extraGroups = [ "gamemode" ];
-
     nixos = { pkgs, ... }: {
       programs = {
         steam = {
@@ -52,26 +51,6 @@
             proton-ge-bin_edge
             steamtinkerlaunch
           ];
-        };
-        gamemode = {
-          enable = true;
-          enableRenice = true;
-          settings = {
-            general = {
-              softrealtime = "auto";
-              renice = 10;
-            };
-            custom = {
-              start = with pkgs; [
-                "${lib.getExe power-profiles-daemon} set performance"
-                "${lib.getExe libnotify} 'GameMode started'"
-              ];
-              end = with pkgs; [
-                "${lib.getExe libnotify} 'GameMode ended'"
-                "${lib.getExe power-profiles-daemon} set balanced"
-              ];
-            };
-          };
         };
       };
 
@@ -92,18 +71,9 @@
         ...
       }:
       let
+        # The key belongs to `steamgriddb`, which this aspect includes.
         inherit (home.user.settings.applications.gaming.steamgriddb) apiKeySecret;
         inherit (home.user.settings.applications.gaming.steam) userIdSecret;
-        inherit (home.user.settings.hardware.display) brightness;
-        main = home.host.displays.main;
-        # Brightness is only set when the Main display is reachable over DDC/CI
-        # and the user wants both values.
-        controlsBrightness =
-          main != null && main.serial != null && brightness.games != null && brightness.desktop != null;
-        # The command setting the Main display's brightness over DDC/CI (VCP 0x10).
-        brightnessCommand =
-          value:
-          "${lib.getExe pkgs.ddcutil} --sn ${lib.escapeShellArg main.serial} setvcp 10 ${toString value}";
       in
       {
         imports = [
@@ -139,17 +109,6 @@
           enable = true;
           onSteamRunning = "close";
           defaultCompatTool = "Proton-GE";
-        };
-
-        # The user's Game and Desktop brightness. GameMode runs these after the
-        # host's hooks in /etc/gamemode.ini, so each user gets their own.
-        xdg.configFile."gamemode.ini" = lib.mkIf controlsBrightness {
-          text = lib.generators.toINI { listsAsDuplicateKeys = true; } {
-            custom = {
-              start = [ (brightnessCommand brightness.games) ];
-              end = [ (brightnessCommand brightness.desktop) ];
-            };
-          };
         };
 
         sops.secrets = lib.mkIf (userIdSecret != null) { ${userIdSecret} = { }; };

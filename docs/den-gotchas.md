@@ -31,6 +31,12 @@ Both forms build the same config, but an aspect written as a function is missed 
 
 When something needs to detect an aspect, keep that aspect a plain attrset. For the user's own account, use the `user` class, for example `user.extraGroups = [ "gamemode" ];`, instead of `{ user, ... }: { nixos.users.users.${user.userName} … }`.
 
+## `hasAspect` doesn't see a host's aspects from the standalone home
+
+den's reference says a guard sees "this entity's own subtree + ancestors", but the standalone home has no host above it. A probe (den `4b2873a`, #60) included `policy.when ({ hasAspect, ... }: hasAspect den.aspects.hardware.display) { … }` from Steam, which valou reaches through their role, while hogwarts includes `hardware.display` itself. In the hogwarts NixOS build the guard passed and its `nixos` content applied. In valou's standalone home it failed, and its `homeManager` content was dropped silently, even though `home.host` is bound there.
+
+So don't gate `homeManager` content on an aspect the host includes. If the aspect needs it, list it in `includes` instead, as `applications.gaming.gamemode` does for `hardware.display`.
+
 ## The `user` class only reaches users from aspects they include
 
 `user.extraGroups = [ "i2c" ];` in `hardware.display`, an aspect hogwarts includes directly, dropped `i2c` from valou silently. Steam's `user.extraGroups` works only because valou reaches Steam through their role. In an aspect a host includes, set user facts from the `nixos` module over `host.users`, as `hardware.display` does. Don't make the aspect a function, because the settings generator (`modules/schema/settings.nix`) only walks plain attrsets.
@@ -93,13 +99,47 @@ nix eval --json '.#entities.hogwarts.users.valou.settings'
 
 Use it to check a setting's path and value before reading it from an aspect.
 
-To see which aspects a host resolves and through which include, its users' scopes included, read its aspect tree:
+To find who includes an aspect, or which aspects a host resolves and through which include, its users' scopes included, read its aspect tree rather than grepping `includes`, which misses roles and `provides`:
 
 ```sh
 nix eval --raw '.#entities.hogwarts.aspectTree'
 ```
 
 Each aspect is listed under the one that includes it: `hardware/audio/effects` under `valou/hogwarts` means it comes from valou's `provides.hogwarts`. A game included through a `whenSteam` guard is listed at the top level, because den records no includes on the guard. The `unreached-aspects` check (`modules/schema/aspects.nix`) fails on an aspect of this repo with content of its own that no host or home resolves. It reads the same lists, so it can't see content that is resolved but dropped on the way, such as a user's `nixos` content outside `provides.<host>` (see "Host content from a user needs `provides.<host>` and `mutual-provider`" above).
+
+## Probing whether content lands
+
+When den's docs don't settle whether some content reaches a build (a `policy.when` guard, an include across scopes), probe it before designing on it: the guard gotcha above contradicts den's reference. Add a throwaway module that puts a marker in each class you care about, with a negative control that must stay absent:
+
+```nix
+# modules/zz-probe.nix: stage it with `git add -N` so the flake sees it.
+{ den, ... }:
+let
+  probe = name: ref:
+    den.lib.policy.when ({ hasAspect, ... }: hasAspect ref) {
+      homeManager.xdg.configFile."probe-${name}".text = name;
+      nixos.environment.etc."probe-${name}".text = name;
+    };
+in
+{
+  den.aspects.zzprobeAbsent = { }; # the negative control, included nowhere
+  den.aspects.applications.gaming.steam.includes = [
+    (probe "display" den.aspects.hardware.display)
+    (probe "absent" den.aspects.zzprobeAbsent)
+  ];
+}
+```
+
+Then list the markers that landed in the home and in the host:
+
+```sh
+nix eval --json '.#homeConfigurations."valou@hogwarts".config.xdg.configFile' \
+  --apply 'f: builtins.filter (n: builtins.substring 0 5 n == "probe") (builtins.attrNames f)'
+nix eval --json '.#nixosConfigurations.hogwarts.config.environment.etc' \
+  --apply 'f: builtins.filter (n: builtins.substring 0 5 n == "probe") (builtins.attrNames f)'
+```
+
+Remove it with `git rm --cached modules/zz-probe.nix && rm modules/zz-probe.nix`, and record a surprising result as a gotcha here, with the den revision from `flake.lock`.
 
 ## Every entity has every aspect's settings
 
