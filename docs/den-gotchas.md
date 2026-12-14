@@ -13,6 +13,8 @@ valou's home is the standalone `den.homes.x86_64-linux."valou@hogwarts"`, with n
 
 There is one silent exception: for an aspect reached through `valou.provides.hogwarts.includes` (rather than included by valou directly), a `homeManager = { user, ... }:` module is **dropped** from valou's standalone home, while a `homeManager = { home, ... }:` module in the same place is applied with `home.user` and `home.host` bound. So in `homeManager` modules, read entity facts through `home` (`home.user.identity`, `home.user.settings.<path>`, `home.host.settings.<path>`), which works wherever the aspect is included.
 
+The `nixos` side has no such exception: in an aspect a user reaches through `provides.to-hosts`, a `nixos = { host, user, ... }:` module gets both, with `user` the user whose aspect addressed the host (den `4b2873a`; `i18n.input-method` reads `user.settings` this way).
+
 Read entity facts inside the class module, and leave the aspect itself a plain attrset:
 
 ```nix
