@@ -31,6 +31,12 @@ Both forms build the same config, but an aspect written as a function is missed 
 
 When something needs to detect an aspect, keep that aspect a plain attrset. For the user's own account, use the `user` class, for example `user.extraGroups = [ "gamemode" ];`, instead of `{ user, ... }: { nixos.users.users.${user.userName} … }`.
 
+## `hasAspect` doesn't see a host's aspects from the standalone home
+
+den's reference says a guard sees "this entity's own subtree + ancestors", but the standalone home has no host above it. A probe (den `4b2873a`, #60) included `policy.when ({ hasAspect, ... }: hasAspect den.aspects.hardware.display) { … }` from Steam, which valou reaches through their role, while hogwarts includes `hardware.display` itself. In the hogwarts NixOS build the guard passed and its `nixos` content applied. In valou's standalone home it failed, and its `homeManager` content was dropped silently, even though `home.host` is bound there.
+
+So don't gate `homeManager` content on an aspect the host includes. If the aspect needs it, list it in `includes` instead, as `applications.gaming.gamemode` does for `hardware.display`.
+
 ## The `user` class only reaches users from aspects they include
 
 `user.extraGroups = [ "i2c" ];` in `hardware.display`, an aspect hogwarts includes directly, dropped `i2c` from valou silently. Steam's `user.extraGroups` works only because valou reaches Steam through their role. In an aspect a host includes, set user facts from the `nixos` module over `host.users`, as `hardware.display` does. Don't make the aspect a function, because the settings generator (`modules/schema/settings.nix`) only walks plain attrsets.

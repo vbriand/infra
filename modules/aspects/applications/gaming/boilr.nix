@@ -16,6 +16,7 @@
     homeManager =
       { config, home, ... }:
       let
+        # The key belongs to `steamgriddb`, which this aspect includes.
         inherit (home.user.settings.applications.gaming.steamgriddb) apiKeySecret;
       in
       {

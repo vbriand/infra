@@ -1,4 +1,4 @@
-# Unit tests for the display aspect's settings, run by `nix flake check`.
+# Unit tests for the GameMode aspect's settings, run by `nix flake check`.
 { den, settingsRejected, ... }:
 {
   perSystem =
@@ -6,8 +6,8 @@
     let
       accepts =
         games:
-        !(settingsRejected { inherit (den.aspects) hardware; } {
-          hardware.display.brightness = { inherit games; };
+        !(settingsRejected { inherit (den.aspects) applications; } {
+          applications.gaming.gamemode.brightness = { inherit games; };
         });
 
       failures = lib.debug.runTests {
@@ -34,10 +34,10 @@
       };
     in
     {
-      checks.display-settings =
+      checks.gamemode-settings =
         if failures == [ ] then
-          pkgs.writeText "display-settings-tests" "ok"
+          pkgs.writeText "gamemode-settings-tests" "ok"
         else
-          throw "display settings tests failed:\n${lib.generators.toPretty { } failures}";
+          throw "gamemode settings tests failed:\n${lib.generators.toPretty { } failures}";
     };
 }
