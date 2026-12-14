@@ -68,6 +68,12 @@
           expr = settingsOf { nixos.settings.channel = str; } { nixos.channel = "unstable"; };
           expected.nixos.channel = "unstable";
         };
+        # Only class and quirk names are aspects at the root: den's structural
+        # keys are skipped there too.
+        testStructuralKeyAtTheRootIsSkipped = {
+          expr = settingsOf { __marker.settings.internal = str; } { };
+          expected = { };
+        };
         # Inside an aspect, den reads such a key as the class's data, so its
         # settings would be dropped without a word.
         testNestedAspectNamedLikeAClassWithSettingsIsRejected = {
