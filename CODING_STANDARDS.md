@@ -29,6 +29,7 @@ Conventions to check in review. Formatting and evaluation are already enforced b
 ## Shared helpers
 
 - **Helpers that aren't aspects are flake-parts module arguments** (`_module.args.<name>`), defined next to what they serve: `dag` in `dendritic.nix`, `whenSteam` in `steam.nix`, `gamescopeWrapper` and `scaledSize` in `gamescope.nix`. A helper's name says what it returns.
+- **Code copied from den's docs names its source**: a header comment cites the guide and the den change it follows, as `modules/schema/settings.nix` does for den #777, so drift from upstream shows when den moves.
 - **Pure helpers have unit tests** in a sibling `<file>-tests.nix` that adds a `checks.<name>` built from `lib.debug.runTests`, as `gamescope-tests.nix` does for `scaledSize` and `gamescopeWrapper`.
 - **A setting whose type encodes a rule has accept/reject tests** built on `settingsRejected` (or `settingsOf`) from `modules/schema/settings.nix`, as `nh-tests.nix` does for the Checkout.
 - **Shell packages with logic have golden-file tests**: one folder per case in a sibling `<name>-tests/`, holding the inputs and the expected output, run by a `checks.<name>` that diffs the two, as `lock-changes.nix` does.
