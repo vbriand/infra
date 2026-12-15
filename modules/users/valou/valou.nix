@@ -25,27 +25,6 @@
         hashedPasswordFile = config.sops.secrets."passwords/valou".path;
       };
 
-    homeManager =
-      { home, pkgs, ... }:
-      {
-        home.packages = with pkgs; [
-          nixfmt
-
-          # # It is sometimes useful to fine-tune packages, for example, by applying
-          # # overrides. You can do that directly here, just don't forget the
-          # # parentheses. Maybe you want to install Nerd Fonts with a limited number of
-          # # fonts?
-          # (pkgs.nerdfonts.override { fonts = [ "FantasqueSansMono" ]; })
-
-          # # You can also create simple shell scripts directly inside your
-          # # configuration. For example, this adds a command 'my-hello' to your
-          # # environment:
-          # (pkgs.writeShellScriptBin "my-hello" ''
-          #   echo "Hello, ${config.home.username}!"
-          # '')
-        ];
-      };
-
     provides.hogwarts = {
       # valou's apps on hogwarts, still system packages until #65.
       nixos =

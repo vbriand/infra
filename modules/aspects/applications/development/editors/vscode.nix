@@ -6,7 +6,7 @@
 
   den.aspects.applications.development.editors.vscode = {
     homeManager =
-      { pkgs, ... }:
+      { lib, pkgs, ... }:
       {
         nixpkgs.overlays = [ inputs.nix-vscode-extensions.overlays.default ];
 
@@ -63,7 +63,10 @@
                     jnoortheen.nix-ide
                   ]
                   ++ commonExtensions;
-                userSettings = commonUserSettings;
+                userSettings = commonUserSettings // {
+                  # nix-ide otherwise runs whichever nixfmt is on PATH
+                  "nix.formatterPath" = lib.getExe pkgs.nixfmt;
+                };
               };
               LaTeX = {
                 extensions =
