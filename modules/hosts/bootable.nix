@@ -32,6 +32,9 @@
         # with explicit per-interface declarations with `networking.interfaces.<interface>.useDHCP`.
         networking.useDHCP = lib.mkDefault true;
         networking.networkmanager.enable = true; # Easiest to use and most distros use this by default.
+
+        # https://www.reddit.com/r/linuxquestions/comments/lmhqkm/zramctl_reports_81mb_used_swapon_reports_900mb/
+        zramSwap.enable = true;
       };
   };
 }

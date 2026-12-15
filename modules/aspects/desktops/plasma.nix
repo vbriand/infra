@@ -99,6 +99,10 @@ in
               wayland.enable = true;
             };
           };
+          xserver = {
+            enable = true; # Enable the X11 and/or Wayland windowing system.
+            excludePackages = [ pkgs.xterm ];
+          };
         };
 
         environment = {
@@ -106,15 +110,24 @@ in
             plasma-browser-integration
             konsole
           ];
-          systemPackages = with pkgs.kdePackages; [
-            fcitx5-configtool
-            kcalc # Calculator
-            kcharselect # Tool to select and copy special characters from all installed fonts
-            sddm-kcm # Configuration module for SDDM
-            partitionmanager # Optional Manage the disk devices, partitions and file systems on your computer
-            # kdotool # Enable automatic page switching for streamcontroller
-          ];
+          systemPackages =
+            with pkgs.kdePackages;
+            [
+              fcitx5-configtool
+              kcalc # Calculator
+              kcharselect # Tool to select and copy special characters from all installed fonts
+              sddm-kcm # Configuration module for SDDM
+              partitionmanager # Optional Manage the disk devices, partitions and file systems on your computer
+              # kdotool # Enable automatic page switching for streamcontroller
+            ]
+            ++ (with pkgs; [
+              wayland-utils # Wayland utilities
+              wl-clipboard # Command-line copy/paste utilities for Wayland
+            ]);
         };
+
+        # https://nix-community.github.io/home-manager/index.xhtml#_why_do_i_get_an_error_message_about_literal_ca_desrt_dconf_literal_or_literal_dconf_service_literal
+        programs.dconf.enable = true;
 
         programs.kdeconnect.enable = true;
         programs.kde-pim.enable = false;

@@ -192,6 +192,7 @@ in
         runtimeInputs = with pkgs; [
           coreutils
           diffutils
+          findutils
           gawk
           git
           gnugrep
@@ -199,8 +200,37 @@ in
           jq
           nix-diff
         ];
+        runtimeEnv.PACKAGE_ORDER_JQ = ./dev/package-order.jq;
         text = builtins.readFile ./dev/compare-builds.sh;
       };
+
+      # compare-builds' package-order filter: each folder in package-order-tests/
+      # holds the before.json and after.json (`nix derivation show` output) of
+      # two builds' differing derivations, and the expected.json it prints.
+      checks.package-order =
+        let
+          cases = lib.attrNames (
+            lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./dev/package-order-tests)
+          );
+        in
+        pkgs.runCommand "package-order-tests"
+          {
+            nativeBuildInputs = [
+              pkgs.diffutils
+              pkgs.jq
+            ];
+          }
+          ''
+            ${lib.concatMapStrings (case: ''
+              echo "package-order: ${case}"
+              jq -S -n \
+                --slurpfile before ${./dev/package-order-tests}/${case}/before.json \
+                --slurpfile after ${./dev/package-order-tests}/${case}/after.json \
+                -f ${./dev/package-order.jq} > actual.json
+              diff -u ${./dev/package-order-tests}/${case}/expected.json actual.json
+            '') cases}
+            touch $out
+          '';
 
       # Conventional Commits with 72-character lines, which GitHub shows unwrapped.
       # The config lives in the store: commitlint can't resolve its bundled

@@ -7,6 +7,11 @@
 # repeats every verdict at the end so `| tail` shows them all. Exits 1 if
 # anything differs.
 #
+# A build whose package sets list the same packages in another order (packages
+# moved between aspects) has new derivation paths all the way up. When that is
+# its only difference (package-order.jq) and each reordered set builds to the
+# same files, it is "identical but for package order", which doesn't fail.
+#
 # With `--each <base>`, compares every commit in <base>..HEAD against its
 # parent instead, one line per commit, evaluating each commit once. Use it
 # after rewriting a branch's history to re-check each commit on its own; run
@@ -86,6 +91,43 @@ package_changes() {
   fi
 }
 
+# Succeeds when two builds' derivations differ only by the order of packages
+# in their package sets (package-order.jq), leaving each reordered set's
+# [before, after] derivations in $tmp/package-sets.
+reordered_only() {
+  nix-store --query --requisites "$1" | grep '\.drv$' | sort >"$tmp/drvs-before"
+  nix-store --query --requisites "$2" | grep '\.drv$' | sort >"$tmp/drvs-after"
+  comm -23 "$tmp/drvs-before" "$tmp/drvs-after" | xargs -r nix derivation show >"$tmp/show-before.json" 2>/dev/null
+  comm -13 "$tmp/drvs-before" "$tmp/drvs-after" | xargs -r nix derivation show >"$tmp/show-after.json" 2>/dev/null
+  jq -n --slurpfile before "$tmp/show-before.json" --slurpfile after "$tmp/show-after.json" \
+    -f "$PACKAGE_ORDER_JQ" >"$tmp/package-order.json"
+  jq -r '.packageSets[] | @tsv' "$tmp/package-order.json" >"$tmp/package-sets"
+  jq -e '.other == []' "$tmp/package-order.json" >/dev/null
+}
+
+# Prints a built package set's files: each symlink's target, each file's hash.
+files_of() {
+  cd "$1" && {
+    find . -type l -printf '%P -> %l\n'
+    find . -type f -exec sha256sum {} + | sed 's|  \./|  |'
+  } | sort
+}
+
+# Builds each reordered package set on both sides and succeeds when each pair
+# holds the same files: with ignoreCollisions, order decides which package's
+# file a collision keeps. Leaves what differs in $tmp/files-diff.
+same_package_set_files() {
+  local set_before set_after out_before out_after
+  : >"$tmp/files-diff"
+  echo "  (building $(wc -l <"$tmp/package-sets") reordered package sets on each side to compare their files)" >&2
+  while IFS=$'\t' read -r set_before set_after; do
+    out_before="$(nix-store --realise "$set_before" 2>/dev/null)" || return 2
+    out_after="$(nix-store --realise "$set_after" 2>/dev/null)" || return 2
+    diff <(files_of "$out_before") <(files_of "$out_after") >>"$tmp/files-diff" || true
+  done <"$tmp/package-sets"
+  [ ! -s "$tmp/files-diff" ]
+}
+
 label_of() {
   echo "$1" | sed -E 's/^([a-zA-Z]+)\."([^"]+)".*/\1 \2/'
 }
@@ -161,6 +203,21 @@ while read -r target; do
   fi
   if [ "$before" = "$after" ]; then
     verdict "$label: identical"
+  elif reordered_only "$before" "$after"; then
+    files=0
+    same_package_set_files || files=$?
+    case "$files" in
+      0) verdict "$label: identical but for package order (same files)" ;;
+      1)
+        verdict "$label: DIFFERS: package order changed a package set's files"
+        cut -c1-160 "$tmp/files-diff" | head -n 20
+        status=1
+        ;;
+      *)
+        verdict "$label: DIFFERS only by package order (a package set failed to build, so files weren't compared)"
+        status=1
+        ;;
+    esac
   else
     verdict "$label: DIFFERS"
     # Environment bodies (whole build scripts, up to their closing '') would

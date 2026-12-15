@@ -1,0 +1,58 @@
+{
+  "derivations": {
+    "b1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-system-path.drv": {
+      "env": {
+        "out": "/nix/store/b2xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-system-path"
+      },
+      "inputs": {
+        "drvs": {},
+        "srcs": []
+      },
+      "name": "system-path",
+      "outputs": {
+        "out": {
+          "path": "b2xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-system-path"
+        }
+      },
+      "structuredAttrs": {
+        "chosenOutputs": [
+          {
+            "paths": [
+              "/nix/store/batxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-pkg"
+            ],
+            "priority": 5
+          },
+          {
+            "paths": [
+              "/nix/store/gitxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-pkg"
+            ],
+            "priority": 5
+          }
+        ],
+        "ignoreCollisions": true
+      }
+    },
+    "b3xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-toplevel.drv": {
+      "env": {
+        "out": "/nix/store/b4xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-toplevel",
+        "path": "/nix/store/b2xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-system-path"
+      },
+      "inputs": {
+        "drvs": {
+          "b1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-system-path.drv": {
+            "outputs": [
+              "out"
+            ]
+          }
+        },
+        "srcs": []
+      },
+      "name": "toplevel",
+      "outputs": {
+        "out": {
+          "path": "b4xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-toplevel"
+        }
+      }
+    }
+  }
+}

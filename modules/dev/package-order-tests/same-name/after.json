@@ -1,0 +1,68 @@
+{
+  "derivations": {
+    "a1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-system-path.drv": {
+      "env": {
+        "out": "/nix/store/a2xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-system-path"
+      },
+      "inputs": {
+        "drvs": {},
+        "srcs": []
+      },
+      "name": "system-path",
+      "outputs": {
+        "out": {
+          "path": "a2xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-system-path"
+        }
+      },
+      "structuredAttrs": {
+        "chosenOutputs": [
+          {
+            "paths": [
+              "/nix/store/gitxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-pkg"
+            ],
+            "priority": 5
+          },
+          {
+            "paths": [
+              "/nix/store/batxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-pkg"
+            ],
+            "priority": 5
+          }
+        ],
+        "ignoreCollisions": true
+      }
+    },
+    "a5xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-unit-dbus.service.drv": {
+      "env": {
+        "out": "/nix/store/a6xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-unit-dbus.service",
+        "text": "system /nix/store/a2xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-system-path"
+      },
+      "inputs": {
+        "drvs": {},
+        "srcs": []
+      },
+      "name": "unit-dbus.service",
+      "outputs": {
+        "out": {
+          "path": "a6xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-unit-dbus.service"
+        }
+      }
+    },
+    "a7xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-unit-dbus.service.drv": {
+      "env": {
+        "out": "/nix/store/a8xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-unit-dbus.service",
+        "text": "user /nix/store/a2xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-system-path"
+      },
+      "inputs": {
+        "drvs": {},
+        "srcs": []
+      },
+      "name": "unit-dbus.service",
+      "outputs": {
+        "out": {
+          "path": "a8xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-unit-dbus.service"
+        }
+      }
+    }
+  }
+}

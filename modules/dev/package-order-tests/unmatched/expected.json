@@ -1,0 +1,12 @@
+{
+  "other": [
+    "system-path.drv",
+    "unit-wget.service.drv"
+  ],
+  "packageSets": [
+    [
+      "/nix/store/b1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-system-path.drv",
+      "/nix/store/a1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-system-path.drv"
+    ]
+  ]
+}
