@@ -34,6 +34,15 @@
           # Zed still writes settings.json from its UI; these keys win at
           # each Upgrade.
           userSettings = {
+            # Claude Code in the Agent Panel, signed in through ~/.claude. It
+            # takes the ACP Registry's ID for Claude Agent, so starting that
+            # agent runs this adapter instead of the registry's download, a
+            # generic binary NixOS can't run. The adapter runs the pinned
+            # nixpkgs' claude-code, whatever is on PATH.
+            agent_servers.claude-acp = {
+              type = "custom";
+              command = lib.getExe pkgs.claude-agent-acp;
+            };
             base_keymap = "Emacs";
             format_on_save = "on";
             git.inline_blame.enabled = true;
