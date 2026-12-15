@@ -119,10 +119,21 @@ in
             '';
 
         # Evaluating each home's derivation path is enough to catch evaluation errors
-        # without building anything.
+        # without building anything. home-manager prints its `warnings` (a
+        # deprecated default, say) with a plain trace that abort-on-warn lets
+        # through, so a home with any fails here.
         homes = pkgs.writeText "homes-evaluate" (
           builtins.toJSON (
-            lib.mapAttrs (_: home: builtins.unsafeDiscardStringContext home.activationPackage.drvPath) homes
+            lib.mapAttrs (
+              name: home:
+              let
+                inherit (home.config) warnings;
+              in
+              if warnings != [ ] then
+                throw "home ${name} has warnings:\n${lib.concatMapStringsSep "\n" (w: "- ${w}") warnings}"
+              else
+                builtins.unsafeDiscardStringContext home.activationPackage.drvPath
+            ) homes
           )
         );
 
