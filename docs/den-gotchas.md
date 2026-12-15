@@ -91,6 +91,15 @@ A host's `pkgs` carries its overlays and `allowUnfree`, which a hand-built `impo
 nix eval --raw '.#nixosConfigurations.hogwarts.pkgs.steamWithMillennium.name'
 ```
 
+## Reading a systemd unit as a host runs it
+
+When a package ships its own unit (through `systemd.packages`, as `services.lact` does), `config.systemd.units."<name>".unit` holds only the NixOS settings, with no `ExecStart`: NixOS installs them as a `<name>.d/overrides.conf` drop-in over the package's unit. Build the host's `/etc` and read both:
+
+```sh
+etc=$(nix build --no-link --print-out-paths '.#nixosConfigurations.hogwarts.config.system.build.etc')
+cat "$etc/etc/systemd/system/lactd.service" "$etc/etc/systemd/system/lactd.service.d/"*
+```
+
 ## Reading what den resolved for a host or user
 
 den's entities aren't part of any built configuration, so a wrong `identity` or `settings` value only shows through its effect. The `entities` flake output (`modules/schema/entities.nix`) exposes each host's `displays` and `settings`, and each of its users' `identity` and `settings`:
