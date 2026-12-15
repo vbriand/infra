@@ -30,57 +30,60 @@
         };
       };
 
-    homeManager = {
-      programs.fish = {
-        enable = true;
-        shellAliases = {
-          cat = "bat";
-          ci = "better-commits";
-          br = "better-branch";
-        };
-        shellAbbrs = {
-          "-" = "cd -";
+    homeManager =
+      { config, lib, ... }:
+      {
+        programs.fish = {
+          enable = true;
+          shellAliases = {
+            # bat is the User's choice: alias it only in a home that enables it.
+            cat = lib.mkIf config.programs.bat.enable "bat";
+            ci = "better-commits";
+            br = "better-branch";
+          };
+          shellAbbrs = {
+            "-" = "cd -";
 
-          ga = "git add";
-          gb = "git branch";
-          gbs = "git bisect";
-          gbsb = "git bisect bad";
-          gbsg = "git bisect good";
-          gbsl = "git bisect log";
-          gbsr = "git bisect reset";
-          gbss = "git bisect start";
-          gc = "git commit";
-          gca = "git commit --amend";
-          gcane = "git commit --amend --no-edit";
-          gcf = "git commit --fixup";
-          gco = "git checkout";
-          gcp = "git cherry-pick";
-          gcpa = "git cherry-pick --abort";
-          gcpc = "git cherry-pick --continue";
-          gd = "git diff";
-          gf = "git fetch";
-          gfo = "git fetch origin";
-          gl = "git log";
-          glf = "git log -u"; # lf = filelog. Show the commits history of a file
-          gp = "git push";
-          gpl = "git pull";
-          gr = "git rebase";
-          gra = "git rebase --abort";
-          grc = "git rebase --continue";
-          gs = "git status";
-          gst = "git stash";
-          gsu = "git su";
-          gsnsu = "git snsu";
-          gsns = "git sns";
-          gsw = "git switch";
-          gwa = "git worktree add";
-          gwl = "git worktree list";
-          gwr = "git wtr";
+            ga = "git add";
+            gb = "git branch";
+            gbs = "git bisect";
+            gbsb = "git bisect bad";
+            gbsg = "git bisect good";
+            gbsl = "git bisect log";
+            gbsr = "git bisect reset";
+            gbss = "git bisect start";
+            gc = "git commit";
+            gca = "git commit --amend";
+            gcane = "git commit --amend --no-edit";
+            gcf = "git commit --fixup";
+            gco = "git checkout";
+            gcp = "git cherry-pick";
+            gcpa = "git cherry-pick --abort";
+            gcpc = "git cherry-pick --continue";
+            gd = "git diff";
+            gf = "git fetch";
+            gfo = "git fetch origin";
+            gl = "git log";
+            glf = "git log -u"; # lf = filelog. Show the commits history of a file
+            gp = "git push";
+            gpl = "git pull";
+            gr = "git rebase";
+            gra = "git rebase --abort";
+            grc = "git rebase --continue";
+            gs = "git status";
+            gst = "git stash";
+            gsu = "git su";
+            gsnsu = "git snsu";
+            gsns = "git sns";
+            gsw = "git switch";
+            gwa = "git worktree add";
+            gwl = "git worktree list";
+            gwr = "git wtr";
 
-          nhs = "nh home switch -u -b backup";
-          nos = "nh os switch -u";
+            nhs = "nh home switch -u -b backup";
+            nos = "nh os switch -u";
+          };
         };
       };
-    };
   };
 }

@@ -25,6 +25,18 @@
         hashedPasswordFile = config.sops.secrets."passwords/valou".path;
       };
 
+    # valou's apps on every host.
+    homeManager =
+      { pkgs, ... }:
+      {
+        home.packages = with pkgs; [
+          tealdeer
+          wget
+        ];
+
+        programs.bat.enable = true;
+      };
+
     provides.hogwarts = {
       # Aspects valou gets on hogwarts only, unlike the includes above.
       includes = with den.aspects; [
@@ -39,23 +51,24 @@
         desktops.plasma
       ];
 
-      # valou's apps on hogwarts, still system packages until #65.
-      nixos =
+      # valou's apps on hogwarts only.
+      homeManager =
         { pkgs, ... }:
         {
-          environment.systemPackages = with pkgs; [
-            bat
+          home.packages = with pkgs; [
             (bottles.override { removeWarningPopup = true; })
             caprine
-            git
             hardinfo2 # System information and benchmarks for Linux systems
             obsidian
-            tealdeer
-            wget
           ];
 
           programs = {
-            firefox.enable = true;
+            firefox = {
+              enable = true;
+              # Firefox's own path, where the profile already is, not home-manager's
+              # new default.
+              configPath = ".mozilla/firefox";
+            };
             thunderbird.enable = true;
           };
         };
