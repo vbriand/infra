@@ -26,6 +26,19 @@
       };
 
     provides.hogwarts = {
+      # Aspects valou gets on hogwarts only, unlike the includes above.
+      includes = with den.aspects; [
+        hardware.audio.effects
+        applications.development.editors.emacs
+        applications.development.editors.vscode
+        applications.development.editors.zed
+        applications.development.vcs.git
+        applications.development.vcs.better-commits
+        applications.gaming
+        applications.gaming.ludusavi.daily-backup
+        desktops.plasma
+      ];
+
       # valou's apps on hogwarts, still system packages until #65.
       nixos =
         { pkgs, ... }:
@@ -46,17 +59,6 @@
             thunderbird.enable = true;
           };
         };
-      includes = with den.aspects; [
-        hardware.audio.effects
-        applications.development.editors.emacs
-        applications.development.editors.vscode
-        applications.development.editors.zed
-        applications.development.vcs.git
-        applications.development.vcs.better-commits
-        applications.gaming
-        applications.gaming.ludusavi.daily-backup
-        desktops.plasma
-      ];
     };
 
     # user can provide NixOS configurations
