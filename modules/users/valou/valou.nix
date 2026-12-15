@@ -71,6 +71,7 @@
         hardware.audio.effects
         applications.development.editors.emacs
         applications.development.editors.vscode
+        applications.development.editors.zed
         applications.development.vcs.git
         applications.development.vcs.better-commits
         applications.gaming
