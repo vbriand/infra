@@ -1,0 +1,87 @@
+{
+  "derivations": {
+    "a1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-system-path.drv": {
+      "env": {
+        "out": "/nix/store/a2xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-system-path"
+      },
+      "inputs": {
+        "drvs": {},
+        "srcs": []
+      },
+      "name": "system-path",
+      "outputs": {
+        "out": {
+          "path": "a2xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-system-path"
+        }
+      },
+      "structuredAttrs": {
+        "chosenOutputs": [
+          {
+            "paths": [
+              "/nix/store/gitxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-pkg"
+            ],
+            "priority": 5
+          },
+          {
+            "paths": [
+              "/nix/store/batxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-pkg"
+            ],
+            "priority": 5
+          }
+        ],
+        "ignoreCollisions": true
+      }
+    },
+    "a3xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-toplevel.drv": {
+      "env": {
+        "kernelParams": "splash",
+        "out": "/nix/store/a4xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-toplevel",
+        "path": "/nix/store/a2xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-system-path",
+        "units": "/nix/store/a6xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-unit-dbus.service"
+      },
+      "inputs": {
+        "drvs": {
+          "a1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-system-path.drv": {
+            "outputs": [
+              "out"
+            ]
+          },
+          "a5xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-unit-dbus.service.drv": {
+            "outputs": [
+              "out"
+            ]
+          }
+        },
+        "srcs": []
+      },
+      "name": "toplevel",
+      "outputs": {
+        "out": {
+          "path": "a4xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-toplevel"
+        }
+      }
+    },
+    "a5xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-unit-dbus.service.drv": {
+      "env": {
+        "out": "/nix/store/a6xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-unit-dbus.service",
+        "text": "system /nix/store/a2xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-system-path"
+      },
+      "inputs": {
+        "drvs": {
+          "a1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-system-path.drv": {
+            "outputs": [
+              "out"
+            ]
+          }
+        },
+        "srcs": []
+      },
+      "name": "unit-dbus.service",
+      "outputs": {
+        "out": {
+          "path": "a6xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-unit-dbus.service"
+        }
+      }
+    }
+  }
+}

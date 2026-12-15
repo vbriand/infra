@@ -2,9 +2,12 @@
 # working tree against a git ref (default: HEAD), then the `entities` output
 # (the facts den resolved for each host and user), which can change without any
 # build changing, for example a setting moved to a path no aspect reads. Prints
-# "identical" per build and for entities, or a trimmed diff of what changed
-# followed by the installed packages added or removed, then
-# repeats every verdict at the end so `| tail` shows them all. Exits 1 if
+# "identical" per build and for entities, or what changed: the derivations
+# that changed in their own right (the rest differ only through them or
+# through package order), the first 40 lines of a trimmed diff, and the
+# installed packages added or removed. Each diff is kept whole under
+# compare-builds/ in the checkout's git folder, named in the output when cut.
+# Repeats every verdict at the end so `| tail` shows them all. Exits 1 if
 # anything differs.
 #
 # A build whose package sets list the same packages in another order (packages
@@ -173,6 +176,37 @@ fi
 ref="${1:-HEAD}"
 git worktree add --detach --quiet "$tmp/ref" "$ref"
 
+# Whole diffs, per checkout (a worktree has its own git folder), from this run only.
+diffs="$(git rev-parse --absolute-git-dir)/compare-builds"
+rm -rf "$diffs"
+mkdir -p "$diffs"
+
+# Keeps stdin in $diffs/<$1>.diff and prints its first $2 lines, then how
+# many it left out and where they are.
+capped() {
+  local file="$diffs/${1// /-}.diff" total
+  cat >"$file"
+  total="$(wc -l <"$file")"
+  head -n "$2" "$file" | cut -c1-160
+  if [ "$total" -gt "$2" ]; then
+    echo "  … $((total - $2)) more lines, whole diff in $file"
+  fi
+}
+
+# Prints the derivations package-order.jq found changed in their own right
+# (its `other`), at most 20, for a build that differs by more than package order.
+own_changes() {
+  local total
+  jq -r '.other[] | sub("\\.drv$"; "")' "$tmp/package-order.json" >"$tmp/own-changes"
+  total="$(wc -l <"$tmp/own-changes")"
+  [ "$total" -gt 0 ] || return 0
+  echo "  changed in their own right (every other difference follows from these or from package order):"
+  head -n 20 "$tmp/own-changes" | sed 's/^/    /'
+  if [ "$total" -gt 20 ]; then
+    echo "    … and $((total - 20)) more"
+  fi
+}
+
 untracked="$(git ls-files --others --exclude-standard -- modules)"
 if [ -n "$untracked" ]; then
   echo "note: untracked files are invisible to the flake (git add -N them to include):"
@@ -210,7 +244,7 @@ while read -r target; do
       0) verdict "$label: identical but for package order (same files)" ;;
       1)
         verdict "$label: DIFFERS: package order changed a package set's files"
-        cut -c1-160 "$tmp/files-diff" | head -n 20
+        capped "$label files" 20 <"$tmp/files-diff"
         status=1
         ;;
       *)
@@ -220,15 +254,15 @@ while read -r target; do
     esac
   else
     verdict "$label: DIFFERS"
+    own_changes
     # Environment bodies (whole build scripts, up to their closing '') would
     # fill the 40 lines: keep only which derivations and inputs changed.
-    # head closes the pipe early; under pipefail the SIGPIPE would end the loop.
     nix-diff --color never --skip-already-compared "$before" "$after" |
       awk '
         skip { if ($0 ~ /^ *'"''"'$/) skip = 0; next }
         { print }
         /The environments do not match:/ { skip = 1; print "        (environment differs)" }
-      ' | cut -c1-160 | head -n 40 || true
+      ' | capped "$label" 40 || true
     package_changes "$target"
     status=1
   fi
@@ -244,7 +278,7 @@ elif cmp -s "$tmp/entities-before" "$tmp/entities-after"; then
   verdict "entities: identical"
 else
   verdict "entities: DIFFERS"
-  diff -u "$tmp/entities-before" "$tmp/entities-after" | tail -n +3 | cut -c1-160 | head -n 40 || true
+  diff -u "$tmp/entities-before" "$tmp/entities-after" | tail -n +3 | capped entities 40 || true
   status=1
 fi
 
