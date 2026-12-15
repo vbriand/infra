@@ -154,6 +154,10 @@ nix eval --json '.#nixosConfigurations.hogwarts.config.environment.etc' \
 
 Remove it with `git rm --cached modules/zz-probe.nix && rm modules/zz-probe.nix`, and record a surprising result as a gotcha here, with the den revision from `flake.lock`.
 
+## Testing an aspect's `homeManager` module without den
+
+`den.aspects.<path>.homeManager` is the plain module, so a test can build a bare home from it with `homeConfigWith` (`modules/schema/home-config.nix`), as `fish-tests.nix` does for fish and better-commits. That home has no den context: a module that takes `home`, `user` or `host` fails with `attribute 'home' missing`, but only when an option that reads it is evaluated, since module arguments are lazy. A probe (den `4b2873a`, #74) fed the `nh` aspect to `homeConfigWith`: `programs.nh.enable` evaluated to `true`, while `programs.nh.flake`, which reads `home.user.settings`, threw. So a passing test doesn't show that such a module evaluates in full. For an aspect that reads den context, set the option it provides by hand instead, as `fish-tests.nix` sets `programs.git.enable` in place of the git aspect.
+
 ## Every entity has every aspect's settings
 
 den's settings generator (`modules/schema/settings.nix`) walks the whole `den.aspects` tree, so every host and user has every aspect's `settings`, whether that aspect is included anywhere or not. Include an aspect for its class content: `steamgriddb` is included for the sops secret its `homeManager` declares, not to make its setting readable. A setting with nothing to configure on its own goes on the aspect it describes, or on a parent such as `applications.gaming` (`modsFolder`), never on an aspect added only to hold it.

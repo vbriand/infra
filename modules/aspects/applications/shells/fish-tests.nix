@@ -1,29 +1,18 @@
 # Unit tests for fish's shortcuts, set only in a home that has their command,
 # run by `nix flake check`.
-{ den, inputs, ... }:
+{ den, ... }:
 {
   perSystem =
-    { pkgs, lib, ... }:
+    {
+      pkgs,
+      lib,
+      homeConfigWith,
+      ...
+    }:
     let
       inherit (den.aspects.applications) shells development;
 
-      # A bare home-manager home with fish and `modules`, without den.
-      homeWith =
-        modules:
-        (inputs.home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
-          modules = [
-            shells.fish.homeManager
-            {
-              home = {
-                username = "test";
-                homeDirectory = "/home/test";
-                stateVersion = "25.05";
-              };
-            }
-          ]
-          ++ modules;
-        }).config;
+      homeWith = modules: homeConfigWith ([ shells.fish.homeManager ] ++ modules);
 
       shortcuts =
         config: lib.attrNames (config.programs.fish.shellAliases // config.programs.fish.shellAbbrs);
