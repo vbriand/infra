@@ -148,9 +148,10 @@ in
               nixos.config.system.build.sops-nix-users-manifest
             ]) (lib.attrValues nixosConfigs);
             # The home manifest is only reachable through the script that installs it.
+            # A home with no secret has neither, as sops-nix then installs nothing.
             homeScripts = lib.mapAttrs (
               _: home: lib.head home.config.systemd.user.services.sops-nix.Service.ExecStart
-            ) homes;
+            ) (lib.filterAttrs (_: home: (home.config.sops.secrets or { }) != { }) homes);
           in
           pkgs.runCommand "sops-manifests" { nativeBuildInputs = [ pkgs.gnugrep ]; } ''
             # Naming each manifest here is what makes Nix build it.

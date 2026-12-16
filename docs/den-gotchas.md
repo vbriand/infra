@@ -179,3 +179,7 @@ in
     { … };
 }
 ```
+
+## An include's `meta.name` may be where it was listed
+
+An entry of an aspect's `includes` carries its namespace in `meta.aspect-chain`, but its bare name is not always in `meta.name`. A trace (den `956841b`) of hogwarts' includes found `name = "passwords"` with `meta.name = "den.aspects.hogwarts.includes.[definition 1-entry 9]"`, and `meta.name = "den.aspects.secrets"` for a top-level aspect. boilr's include of `steamgriddb` had no `name` at all, and `meta.name = "steamgriddb"`. Code that reads which aspects an aspect includes goes through `includedAspectPaths` (`modules/schema/settings-reads.nix`), which takes `name` and falls back to `meta.name`.

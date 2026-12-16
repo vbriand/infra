@@ -24,6 +24,7 @@
 
       applications.gaming.steamgriddb.apiKeySecret = "keys/api/sgdb";
       applications.gaming.steam.userIdSecret = "ids/steam";
+      applications.networking.ssh.keySecret = "keys/ssh/valou";
 
       # Where the Checkout sits in the home, which a host may lay out differently.
       nh.checkout = lib.mkDefault "Projects/infra";

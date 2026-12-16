@@ -3,6 +3,8 @@
   settingsReadsIn,
   aspectPathOf,
   foreignSettingsReads,
+  includedAspectPaths,
+  den,
   ...
 }:
 {
@@ -26,6 +28,17 @@
           steamgriddb = { };
         };
         hardware.display = { };
+        # An include as den gives one from a top-level aspect's list: its bare
+        # `name`, while `meta.name` is a location.
+        hardware.audio.includes = [
+          {
+            name = "display";
+            meta = {
+              aspect-chain = [ "hardware" ];
+              name = "den.aspects.hogwarts.includes.[definition 1-entry 9]";
+            };
+          }
+        ];
       };
 
       failures = lib.debug.runTests {
@@ -71,6 +84,12 @@
           };
           expected = [ ];
         };
+        testIncludeNamedByNamePasses = {
+          expr = foreignSettingsReads aspects {
+            "hardware/audio.nix" = "home.host.settings.hardware.display.connector";
+          };
+          expected = [ ];
+        };
         testForeignReadFails = {
           expr = foreignSettingsReads aspects {
             "applications/gaming/steam.nix" = "home.user.settings.hardware.display.brightness";
@@ -105,6 +124,18 @@
               read = "applications.gaming.modsFolder";
             }
           ];
+        };
+        # Against den itself, so a den update that reshapes includes goes red.
+        testRealTopLevelListIncludesNested = {
+          expr = lib.elem "secrets.passwords" (includedAspectPaths den.aspects "hogwarts");
+          expected = true;
+        };
+        testRealNestedListIncludes = {
+          expr = lib.all (path: lib.elem path (includedAspectPaths den.aspects "applications.gaming.boilr")) [
+            "applications.gaming.steamgriddb"
+            "secrets"
+          ];
+          expected = true;
         };
       };
     in

@@ -36,11 +36,27 @@ let
       if n > 1 && lib.elemAt parts (n - 1) == lib.elemAt parts (n - 2) then lib.init parts else parts
     );
 
+  # The dotted paths of the aspects the aspect at `path` lists in `includes`.
+  # `aspects` is the `den.aspects` tree. An include is an aspect when it
+  # carries `meta.aspect-chain` and a name, so policies and guards are
+  # skipped. Its bare name is `name`, or `meta.name` where den sets no `name`:
+  # `meta.name` alone may be a location such as
+  # "den.aspects.hogwarts.includes.[definition 1-entry 9]".
+  includedAspectPaths =
+    aspects: path:
+    let
+      node = lib.attrByPath (lib.splitString "." path) { } aspects;
+      nameOf = i: i.name or i.meta.name or null;
+      includes = lib.filter (
+        i: builtins.isAttrs i && i ? meta.aspect-chain && builtins.isString (nameOf i)
+      ) (if builtins.isList (node.includes or null) then node.includes else [ ]);
+    in
+    map (i: lib.concatStringsSep "." (i.meta.aspect-chain ++ [ (nameOf i) ])) includes;
+
   # The reads in `files` (an attrset of path under modules/aspects to text)
   # of settings that are neither the file's own aspect's (or nested in it) nor
   # those of an aspect it includes, as `{ file; read; }`. `aspects` is the
-  # `den.aspects` tree; an include is an aspect when it carries
-  # `meta.aspect-chain` and `meta.name`, so policies and guards are skipped.
+  # `den.aspects` tree.
   foreignSettingsReads =
     aspects: files:
     lib.concatLists (
@@ -48,14 +64,7 @@ let
         file: text:
         let
           own = aspectPathOf file;
-          node = lib.attrByPath (lib.splitString "." own) { } aspects;
-          includes = lib.filter (i: builtins.isAttrs i && i ? meta.aspect-chain && i ? meta.name) (
-            if builtins.isList (node.includes or null) then node.includes else [ ]
-          );
-          allowed = [
-            own
-          ]
-          ++ map (i: lib.concatStringsSep "." (i.meta.aspect-chain ++ [ i.meta.name ])) includes;
+          allowed = [ own ] ++ includedAspectPaths aspects own;
           isAllowed = read: lib.any (path: read == path || lib.hasPrefix "${path}." read) allowed;
         in
         map (read: { inherit file read; }) (lib.filter (read: !isAllowed read) (settingsReadsIn text))
@@ -90,7 +99,13 @@ let
 in
 {
   _module.args = {
-    inherit settingsReadsIn aspectPathOf foreignSettingsReads;
+    inherit
+      settingsReadsIn
+      aspectPathOf
+      aspectFiles
+      includedAspectPaths
+      foreignSettingsReads
+      ;
   };
 
   perSystem =

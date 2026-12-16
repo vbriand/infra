@@ -12,6 +12,9 @@ trap cleanup EXIT
 
 pinned="$(nix flake archive --json | jq -r '.inputs["nix-secrets"].path')"
 export SOPS_AGE_KEY_FILE="${SOPS_AGE_KEY_FILE:-$HOME/.config/sops/age/keys.txt}"
+# Assumes the user's `ssh.keySecret` setting names `keys/ssh/<user name>`:
+# reading the setting would make this depend on the flake evaluating, one more
+# way to fail when a broken home needs it.
 sops -d --extract "[\"keys\"][\"ssh\"][\"$USER\"]" "$pinned/secrets.yaml" | ssh-add -q -
 
 nix flake update nix-secrets

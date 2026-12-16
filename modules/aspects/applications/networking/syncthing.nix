@@ -1,6 +1,8 @@
-{ lib, ... }:
+{ den, lib, ... }:
 {
   den.aspects.applications.networking.syncthing = {
+    includes = [ den.aspects.secrets ];
+
     settings = {
       keySecret = lib.mkOption {
         description = ''

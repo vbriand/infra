@@ -13,17 +13,10 @@
       applications.terminals.ghostty
       nh
       applications.media.kodi
-      secrets
       applications.networking.syncthing
       applications.browsers.zen-browser
       applications.networking.ssh
     ];
-
-    user =
-      { config, ... }:
-      {
-        hashedPasswordFile = config.sops.secrets."passwords/valou".path;
-      };
 
     # valou's apps on every host.
     homeManager =
