@@ -90,7 +90,12 @@ let
 in
 {
   _module.args = {
-    inherit settingsReadsIn aspectPathOf foreignSettingsReads;
+    inherit
+      settingsReadsIn
+      aspectPathOf
+      aspectFiles
+      foreignSettingsReads
+      ;
   };
 
   perSystem =

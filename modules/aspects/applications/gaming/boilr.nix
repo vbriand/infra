@@ -1,7 +1,10 @@
 { den, lib, ... }:
 {
   den.aspects.applications.gaming.boilr = {
-    includes = [ den.aspects.applications.gaming.steamgriddb ];
+    includes = with den.aspects; [
+      applications.gaming.steamgriddb
+      secrets
+    ];
 
     nixos = { pkgs, ... }: {
       environment = {

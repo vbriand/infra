@@ -10,7 +10,7 @@
       applications.terminals.ghostty
       applications.security.gpg
       nh
-      secrets
+      secrets.passwords
       applications.networking.ssh
       applications.networking.syncthing
       hardware.amdgpu

@@ -1,5 +1,7 @@
 {
+  den,
   inputs,
+  lib,
   ...
 }:
 let
@@ -17,9 +19,11 @@ in
     };
   };
 
+  # The wiring to the secret store, and nothing that names a secret: an aspect
+  # that declares a secret includes this one, and with no secret declared,
+  # sops-nix installs nothing.
   den.aspects.secrets = {
     nixos =
-      { host, lib, ... }:
       let
         # The host decrypts its secrets with its SSH host key, the
         # recipient nix-secrets encrypts to for it.
@@ -32,10 +36,6 @@ in
           defaultSopsFile = "${secretsPath}/secrets.yaml";
           validateSopsFiles = true;
           age.sshKeyPaths = [ hostKeyPath ];
-          # Every user on the host gets its login password from the store.
-          secrets = lib.mapAttrs' (
-            _: user: lib.nameValuePair "passwords/${user.userName}" { neededForUsers = true; }
-          ) host.users;
         };
 
         # Generate the host key without running an SSH server.
@@ -51,7 +51,7 @@ in
       };
 
     homeManager =
-      { home, config, ... }:
+      { config, ... }:
       {
         imports = [ inputs.sops-nix.homeManagerModules.sops ];
 
@@ -59,12 +59,31 @@ in
           age.keyFile = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
           defaultSopsFile = "${secretsPath}/secrets.yaml";
           validateSopsFiles = true;
-          secrets = {
-            "keys/ssh/${home.userName}" = {
-              path = "${config.home.homeDirectory}/.ssh/id_ed25519";
-            };
-          };
         };
       };
+
+    # Opt-in for a host: every user on it gets their login password from
+    # `passwords/<user name>` in the store.
+    passwords = {
+      includes = [ den.aspects.secrets ];
+
+      nixos =
+        { config, host, ... }:
+        let
+          passwordSecret = user: "passwords/${user.userName}";
+        in
+        {
+          sops.secrets = lib.mapAttrs' (
+            _: user: lib.nameValuePair (passwordSecret user) { neededForUsers = true; }
+          ) host.users;
+
+          users.users = lib.mapAttrs' (
+            _: user:
+            lib.nameValuePair user.userName {
+              hashedPasswordFile = config.sops.secrets.${passwordSecret user}.path;
+            }
+          ) host.users;
+        };
+    };
   };
 }

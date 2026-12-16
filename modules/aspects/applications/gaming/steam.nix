@@ -21,10 +21,11 @@
     );
 
   den.aspects.applications.gaming.steam = {
-    includes = with den.aspects.applications.gaming; [
-      boilr
-      gamemode
-      steamgriddb
+    includes = with den.aspects; [
+      applications.gaming.boilr
+      applications.gaming.gamemode
+      applications.gaming.steamgriddb
+      secrets
     ];
 
     settings.userIdSecret = lib.mkOption {

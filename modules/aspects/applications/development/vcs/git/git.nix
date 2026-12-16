@@ -1,6 +1,8 @@
-{ lib, ... }:
+{ den, lib, ... }:
 {
   den.aspects.applications.development.vcs.git = {
+    includes = [ den.aspects.secrets ];
+
     settings.extraIdentities = lib.mkOption {
       description = ''
         Identities used instead of the user's own in repositories whose SSH
