@@ -3,6 +3,8 @@
   settingsReadsIn,
   aspectPathOf,
   foreignSettingsReads,
+  includedAspectPaths,
+  den,
   ...
 }:
 {
@@ -122,6 +124,18 @@
               read = "applications.gaming.modsFolder";
             }
           ];
+        };
+        # Against den itself, so a den update that reshapes includes goes red.
+        testRealTopLevelListIncludesNested = {
+          expr = lib.elem "secrets.passwords" (includedAspectPaths den.aspects "hogwarts");
+          expected = true;
+        };
+        testRealNestedListIncludes = {
+          expr = lib.all (path: lib.elem path (includedAspectPaths den.aspects "applications.gaming.boilr")) [
+            "applications.gaming.steamgriddb"
+            "secrets"
+          ];
+          expected = true;
         };
       };
     in
