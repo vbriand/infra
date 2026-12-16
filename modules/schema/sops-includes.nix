@@ -8,6 +8,7 @@
   aspectFiles,
   aspectPathOf,
   den,
+  includedAspectPaths,
   lib,
   ...
 }:
@@ -22,10 +23,7 @@ let
   # that use the `sops` option while their aspect includes neither `secrets`
   # nor an aspect nested in it. `secrets`' own file, which declares the option
   # and nests `secrets.passwords`, is exempt. `aspects` is the `den.aspects`
-  # tree; an include is an aspect when it carries `meta.aspect-chain`, so
-  # policies and guards are skipped. Its bare name is `name`, or `meta.name`
-  # where den sets no `name`: `meta.name` alone may be a location such as
-  # "den.aspects.hogwarts.includes.[definition 1-entry 9]".
+  # tree.
   sopsUsesWithoutSecrets =
     aspects: files:
     lib.attrNames (
@@ -33,14 +31,8 @@ let
         file: text:
         let
           own = aspectPathOf file;
-          node = lib.attrByPath (lib.splitString "." own) { } aspects;
-          nameOf = i: i.name or i.meta.name or null;
-          includes = lib.filter (
-            i: builtins.isAttrs i && i ? meta.aspect-chain && builtins.isString (nameOf i)
-          ) (if builtins.isList (node.includes or null) then node.includes else [ ]);
-          included = map (i: lib.concatStringsSep "." (i.meta.aspect-chain ++ [ (nameOf i) ])) includes;
         in
-        usesSops text && !isSecrets own && !lib.any isSecrets included
+        usesSops text && !isSecrets own && !lib.any isSecrets (includedAspectPaths aspects own)
       ) files
     );
 

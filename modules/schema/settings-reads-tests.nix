@@ -26,6 +26,17 @@
           steamgriddb = { };
         };
         hardware.display = { };
+        # An include as den gives one from a top-level aspect's list: its bare
+        # `name`, while `meta.name` is a location.
+        hardware.audio.includes = [
+          {
+            name = "display";
+            meta = {
+              aspect-chain = [ "hardware" ];
+              name = "den.aspects.hogwarts.includes.[definition 1-entry 9]";
+            };
+          }
+        ];
       };
 
       failures = lib.debug.runTests {
@@ -68,6 +79,12 @@
         testIncludedReadPasses = {
           expr = foreignSettingsReads aspects {
             "applications/gaming/steam.nix" = "home.user.settings.applications.gaming.steamgriddb";
+          };
+          expected = [ ];
+        };
+        testIncludeNamedByNamePasses = {
+          expr = foreignSettingsReads aspects {
+            "hardware/audio.nix" = "home.host.settings.hardware.display.connector";
           };
           expected = [ ];
         };
