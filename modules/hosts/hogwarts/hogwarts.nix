@@ -2,19 +2,10 @@
 {
   den.aspects.hogwarts = {
     includes = with den.aspects; [
-      bootable
-      applications.development.editors.emacs
-      applications.shells.fish
+      host-base
       flatpak
       applications.gaming.communication
-      applications.terminals.ghostty
-      applications.security.gpg
-      nh
-      secrets.passwords
-      applications.networking.ssh
-      applications.networking.syncthing
       hardware.amdgpu
-      hardware.audio
       hardware.display
       hardware.gamepad
       hardware.mouse

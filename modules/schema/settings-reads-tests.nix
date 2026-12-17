@@ -127,7 +127,7 @@
         };
         # Against den itself, so a den update that reshapes includes goes red.
         testRealTopLevelListIncludesNested = {
-          expr = lib.elem "secrets.passwords" (includedAspectPaths den.aspects "hogwarts");
+          expr = lib.elem "secrets.passwords" (includedAspectPaths den.aspects "host-base");
           expected = true;
         };
         testRealNestedListIncludes = {
