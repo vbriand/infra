@@ -81,18 +81,13 @@
                     subvolumes = {
                       "/rootfs" = {
                         mountpoint = "/";
-                        mountOptions = [
-                          compression
-                          "relatime"
-                        ];
+                        mountOptions = [ compression ];
                       };
                       "/home" = {
                         mountpoint = "/home";
-                        mountOptions = [
-                          compression
-                          "relatime"
-                        ];
+                        mountOptions = [ compression ];
                       };
+                      # Only /nix turns atime off; the others keep the kernel default, relatime.
                       "/nix" = {
                         mountpoint = "/nix";
                         mountOptions = [
@@ -102,10 +97,7 @@
                       };
                       "/log" = {
                         mountpoint = "/var/log";
-                        mountOptions = [
-                          compression
-                          "relatime"
-                        ];
+                        mountOptions = [ compression ];
                       };
                     };
                   };

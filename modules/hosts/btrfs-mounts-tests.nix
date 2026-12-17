@@ -67,12 +67,10 @@
             (root "/" [
               "x-initrd.mount"
               "compress=zstd"
-              "relatime"
               "subvol=/rootfs"
             ])
             (root "/home" [
               "compress=zstd"
-              "relatime"
               "subvol=/home"
             ])
             (root "/nix" [
@@ -84,7 +82,6 @@
             (root "/var/log" [
               "x-initrd.mount"
               "compress=zstd"
-              "relatime"
               "subvol=/log"
             ])
           ];
