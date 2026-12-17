@@ -2,7 +2,12 @@
 { scaledSize, gamescopeWrapper, ... }:
 {
   perSystem =
-    { pkgs, lib, ... }:
+    {
+      pkgs,
+      lib,
+      unitTestChecks,
+      ...
+    }:
     let
       native = {
         width = 5120;
@@ -12,7 +17,7 @@
       argsOf = args: lib.tail (gamescopeWrapper ({ inherit pkgs; } // args));
       rejects = args: !(builtins.tryEval (builtins.deepSeq (argsOf args) null)).success;
 
-      failures = lib.debug.runTests {
+      tests = {
         testScaledSizeRounds = {
           expr = scaledSize 0.85 native;
           expected = {
@@ -76,10 +81,10 @@
       };
     in
     {
-      checks.gamescope-helpers =
-        if failures == [ ] then
-          pkgs.writeText "gamescope-helpers-tests" "ok"
-        else
-          throw "gamescope helper tests failed:\n${lib.generators.toPretty { } failures}";
+      checks = unitTestChecks {
+        subject = "gamescope";
+        kind = "helpers";
+        inherit tests;
+      };
     };
 }

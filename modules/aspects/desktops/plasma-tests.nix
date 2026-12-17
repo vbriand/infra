@@ -2,7 +2,11 @@
 { kwinOutputConfig, ... }:
 {
   perSystem =
-    { pkgs, lib, ... }:
+    {
+      lib,
+      unitTestChecks,
+      ...
+    }:
     let
       main = {
         connector = "DP-3";
@@ -33,7 +37,7 @@
         in
         map (output: output.position.x) (lib.head setups.data).outputs;
 
-      failures = lib.debug.runTests {
+      tests = {
         testMainDisplayAlone = {
           expr = kwinOutputConfig {
             inherit main;
@@ -139,10 +143,10 @@
       };
     in
     {
-      checks.plasma-helpers =
-        if failures == [ ] then
-          pkgs.writeText "plasma-helpers-tests" "ok"
-        else
-          throw "plasma helper tests failed:\n${lib.generators.toPretty { } failures}";
+      checks = unitTestChecks {
+        subject = "plasma";
+        kind = "helpers";
+        inherit tests;
+      };
     };
 }
