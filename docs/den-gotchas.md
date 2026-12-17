@@ -172,6 +172,10 @@ nix eval --json '.#nixosConfigurations.hogwarts.config.environment.etc' \
   --apply 'f: builtins.filter (n: builtins.substring 0 5 n == "probe") (builtins.attrNames f)'
 ```
 
+A home built inside a host isn't in `homeConfigurations`: read its markers from the host, at `.#nixosConfigurations.<host>.config.home-manager.users.<user>.xdg.configFile`. A throwaway host to build one in needs `users.<user>.classes = [ "homeManager" ]` (#87).
+
+To probe which arguments a module is given, write one aspect per argument, each with its own class-module function (`p-user.homeManager = { user, ... }: { … };`). den reads a module's arguments only from the function it is given, so a function under `imports` bypasses it. Name probe aspects after no class: an aspect key `user` or `homeManager` inside an aspect is read as that class's content, not as an aspect.
+
 Remove it with `git rm --cached modules/zz-probe.nix && rm modules/zz-probe.nix`, and record a surprising result as a gotcha here, with the den revision from `flake.lock`.
 
 ## Testing an aspect's `homeManager` module without den
