@@ -125,7 +125,24 @@
             }
           ];
         };
+        # A guard such as `whenSteam` carries `meta.aspect-chain = null`.
+        testGuardIsSkipped = {
+          expr = includedAspectPaths {
+            guarded.includes = [
+              {
+                name = "<when>";
+                meta.aspect-chain = null;
+              }
+              (include [ "hardware" ] "display")
+            ];
+          } "guarded";
+          expected = [ "hardware.display" ];
+        };
         # Against den itself, so a den update that reshapes includes goes red.
+        testRealGuardIsSkipped = {
+          expr = lib.elem "desktops.plasma" (includedAspectPaths den.aspects "valou.provides.hogwarts");
+          expected = true;
+        };
         testRealTopLevelListIncludesNested = {
           expr = lib.elem "secrets.passwords" (includedAspectPaths den.aspects "host-base");
           expected = true;
