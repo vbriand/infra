@@ -158,6 +158,16 @@ Remove it with `git rm --cached modules/zz-probe.nix && rm modules/zz-probe.nix`
 
 `den.aspects.<path>.homeManager` is the plain module, so a test can build a bare home from it with `homeConfigWith` (`modules/schema/home-config.nix`), as `fish-tests.nix` does for fish and better-commits. That home has no den context: a module that takes `home`, `user` or `host` fails with `attribute 'home' missing`, but only when an option that reads it is evaluated, since module arguments are lazy. A probe (den `4b2873a`, #74) fed the `nh` aspect to `homeConfigWith`: `programs.nh.enable` evaluated to `true`, while `programs.nh.flake`, which reads `home.user.settings`, threw. So a passing test doesn't show that such a module evaluates in full. For an aspect that reads den context, set the option it provides by hand instead, as `fish-tests.nix` sets `programs.git.enable` in place of the git aspect.
 
+## Testing an aspect's `nixos` content on a fixture host
+
+A `nixos` module that reads `host` or `host.users` needs den's context, so test it on a den host that includes the aspect, as `server-tests.nix` does (den `956841b`, #85):
+
+- `intoAttr = [ ]` keeps the host out of `nixosConfigurations`, so CI, the open ports check and compare-builds' builds skip it. It still shows in the `entities` output, and `shared-aspects-name-no-entity` leaves out its name and its users' names.
+- Build it with `host.instantiate { modules = [ host.mainModule { nixpkgs.hostPlatform = host.system; } ]; }` from `config.den.hosts` in a test's `perSystem`. den's debug guide reads hosts through a `.#den` flake output, which this flake doesn't have; to look at a value while writing the test, expose it in the check's `passthru` and `nix eval` it there.
+- `nixos.boot.isContainer = true` on the fixture's aspect lets its toplevel evaluate without a disk or a boot loader.
+- A fixture user gets no account until its aspect includes `den.batteries.define-user`; without it, the toplevel fails NixOS' `isNormalUser` and `group` assertions.
+- Set a User fact on `den.users.<name>`, not on the host's entry for the user: den merges it into `host.users.<name>`, the path a real User's facts take.
+
 ## Every entity has every aspect's settings
 
 den's settings generator (`modules/schema/settings.nix`) walks the whole `den.aspects` tree, so every host and user has every aspect's `settings`, whether that aspect is included anywhere or not. Include an aspect for its class content: `steamgriddb` is included for the sops secret its `homeManager` declares, not to make its setting readable. A setting with nothing to configure on its own goes on the aspect it describes, or on a parent such as `applications.gaming` (`modsFolder`), never on an aspect added only to hold it.
