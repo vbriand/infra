@@ -14,6 +14,8 @@
 # moved between aspects) has new derivation paths all the way up. When that is
 # its only difference (package-order.jq) and each reordered set builds to the
 # same files, it is "identical but for package order", which doesn't fail.
+# Likewise, entities that differ only in a host's aspectTree (includes moved
+# between aspects, as a refactor does) are "identical but for aspectTree".
 #
 # With `--each <base>`, compares every commit in <base>..HEAD against its
 # parent instead, one line per commit, evaluating each commit once. Use it
@@ -50,6 +52,12 @@ targets() {
 # Prints the flake's `entities` output as sorted JSON.
 entities_of() {
   nix eval --json "$1#entities" 2>/dev/null | jq -S .
+}
+
+# Drops each host's aspectTree from sorted `entities` JSON on stdin: which
+# include brings an aspect, rather than what any entity is.
+without_aspect_trees() {
+  jq -S 'map_values(del(.aspectTree))'
 }
 
 # Maps a build target to the attribute of the package set it installs
@@ -241,7 +249,7 @@ while read -r target; do
     files=0
     same_package_set_files || files=$?
     case "$files" in
-      0) verdict "$label: identical but for package order (same files)" ;;
+      0) verdict "$label: identical but for package order (same files, so unchanged)" ;;
       1)
         verdict "$label: DIFFERS: package order changed a package set's files"
         capped "$label files" 20 <"$tmp/files-diff"
@@ -276,6 +284,9 @@ elif ! entities_of "$root" >"$tmp/entities-after"; then
   status=1
 elif cmp -s "$tmp/entities-before" "$tmp/entities-after"; then
   verdict "entities: identical"
+elif cmp -s <(without_aspect_trees <"$tmp/entities-before") <(without_aspect_trees <"$tmp/entities-after"); then
+  verdict "entities: identical but for aspectTree (includes moved, same facts)"
+  diff -u "$tmp/entities-before" "$tmp/entities-after" | tail -n +3 | capped entities 40 || true
 else
   verdict "entities: DIFFERS"
   diff -u "$tmp/entities-before" "$tmp/entities-after" | tail -n +3 | capped entities 40 || true
