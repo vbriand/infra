@@ -24,7 +24,6 @@
 
       applications.gaming.steamgriddb.apiKeySecret = "keys/api/sgdb";
       applications.gaming.steam.userIdSecret = "ids/steam";
-      applications.networking.ssh.keySecret = "keys/ssh/valou";
 
       # Where the Checkout sits in the home, which a host may lay out differently.
       nh.checkout = lib.mkDefault "Projects/infra";
@@ -35,6 +34,10 @@
   den.hosts.x86_64-linux.hogwarts.users.valou = {
     # Only roles the host also has apply (modules/classes.nix).
     roles = [ "gaming" ];
+
+    # valou's GitHub SSH key, set per host: a host that leaves it unset
+    # doesn't deploy it, so needs no age key of valou's for it.
+    settings.applications.networking.ssh.keySecret = "keys/ssh/valou";
 
     settings.applications.gaming.gamemode.brightness = {
       games = 100;
