@@ -7,6 +7,7 @@
       pkgs,
       lib,
       homeConfigWith,
+      unitTestChecks,
       ...
     }:
     let
@@ -37,7 +38,7 @@
       withGit = homeWith [ { programs.git.enable = true; } ];
       withBetterCommits = homeWith [ development.vcs.better-commits.homeManager ];
 
-      failures = lib.debug.runTests {
+      tests = {
         testBareHomeHasOnlyUnguardedShortcuts = {
           expr = shortcuts bare;
           expected = [ "-" ];
@@ -91,10 +92,10 @@
       };
     in
     {
-      checks.fish-shortcuts =
-        if failures == [ ] then
-          pkgs.writeText "fish-shortcuts-tests" "ok"
-        else
-          throw "fish shortcuts tests failed:\n${lib.generators.toPretty { } failures}";
+      checks = unitTestChecks {
+        subject = "fish";
+        kind = "guards";
+        inherit tests;
+      };
     };
 }

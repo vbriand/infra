@@ -2,7 +2,11 @@
 { sopsUsesWithoutSecrets, ... }:
 {
   perSystem =
-    { pkgs, lib, ... }:
+    {
+      lib,
+      unitTestChecks,
+      ...
+    }:
     let
       # An include as den gives it: its namespace in `meta.aspect-chain` and its
       # bare `name`, while `meta.name` may be a location such as
@@ -37,7 +41,7 @@
         hardware.audio.includes = [ (metaInclude [ ] "secrets") ];
       };
 
-      failures = lib.debug.runTests {
+      tests = {
         testUseWithoutIncludeFails = {
           expr = sopsUsesWithoutSecrets aspects {
             "applications/networking/syncthing.nix" = "sops.secrets.\${keySecret} = { };";
@@ -106,10 +110,10 @@
       };
     in
     {
-      checks.sops-includes-helpers =
-        if failures == [ ] then
-          pkgs.writeText "sops-includes-helpers-tests" "ok"
-        else
-          throw "sops-includes helpers tests failed:\n${lib.generators.toPretty { } failures}";
+      checks = unitTestChecks {
+        subject = "sops-includes";
+        kind = "helpers";
+        inherit tests;
+      };
     };
 }

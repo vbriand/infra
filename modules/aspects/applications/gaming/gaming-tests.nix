@@ -2,12 +2,15 @@
 { gameModsFolder, ... }:
 {
   perSystem =
-    { pkgs, lib, ... }:
+    {
+      unitTestChecks,
+      ...
+    }:
     let
       # Just enough of a home for `gameModsFolder`: its host's Mods folder setting.
       homeWith = folder: { host.settings.applications.gaming.modsFolder = folder; };
 
-      failures = lib.debug.runTests {
+      tests = {
         testGameModsFolderIsTheGameSubfolder = {
           expr = gameModsFolder (homeWith "/srv/games/mods") "psychonauts";
           expected = "/srv/games/mods/psychonauts";
@@ -19,10 +22,10 @@
       };
     in
     {
-      checks.gaming-helpers =
-        if failures == [ ] then
-          pkgs.writeText "gaming-helpers-tests" "ok"
-        else
-          throw "gaming helper tests failed:\n${lib.generators.toPretty { } failures}";
+      checks = unitTestChecks {
+        subject = "gaming";
+        kind = "helpers";
+        inherit tests;
+      };
     };
 }
