@@ -1,5 +1,13 @@
 # Unit tests for the helpers in aspects.nix, run by `nix flake check`.
-{ aspectsWithContent, aspectTree, ... }:
+{
+  aspectsWithContent,
+  aspectTree,
+  droppedNixosContent,
+  reachedAspectPaths,
+  isLocalAspect,
+  den,
+  ...
+}:
 {
   perSystem =
     { pkgs, lib, ... }:
@@ -9,6 +17,15 @@
         inherit name;
         meta.aspect-chain = chain;
       };
+
+      dropped =
+        aspects:
+        droppedNixosContent {
+          # fish has a `nixos` side in every case.
+          aspects = lib.recursiveUpdate { applications.shells.fish.nixos = { }; } aspects;
+          hostUsers.hogwarts = [ "valou" ];
+          isLocal = _: true;
+        };
 
       failures = lib.debug.runTests {
         testClassContentCounts = {
@@ -102,6 +119,115 @@
             valou/hogwarts/<when>:1
               valou/hogwarts/<anon>:0
           '';
+        };
+
+        # droppedNixosContent: valou on hogwarts, over hand-built aspects.
+        testUsersNixosIncludeIsDropped = {
+          expr = dropped {
+            valou.includes = [ (include [ "applications" "shells" ] "fish") ];
+            hogwarts = { };
+          };
+          expected = [
+            {
+              host = "hogwarts";
+              user = "valou";
+              aspect = "applications.shells.fish";
+            }
+          ];
+        };
+        testHostIncludeKeepsIt = {
+          expr = dropped {
+            valou.includes = [ (include [ "applications" "shells" ] "fish") ];
+            hogwarts.includes = [ (include [ ] "host-base") ];
+            host-base.includes = [ (include [ "applications" "shells" ] "fish") ];
+          };
+          expected = [ ];
+        };
+        testProvidesHostKeepsIt = {
+          expr = dropped {
+            valou = {
+              includes = [ (include [ "applications" "shells" ] "fish") ];
+              provides.hogwarts.includes = [ (include [ "applications" "shells" ] "fish") ];
+            };
+            hogwarts = { };
+          };
+          expected = [ ];
+        };
+        testProvidesToHostsKeepsIt = {
+          expr = dropped {
+            valou = {
+              includes = [ (include [ "applications" "shells" ] "fish") ];
+              provides.to-hosts.includes = [ (include [ "applications" "shells" ] "fish") ];
+            };
+            hogwarts = { };
+          };
+          expected = [ ];
+        };
+        testHomeOnlyIncludeIsKept = {
+          expr = dropped {
+            valou.includes = [ (include [ "applications" "browsers" ] "zen-browser") ];
+            applications.browsers.zen-browser.homeManager = { };
+            hogwarts = { };
+          };
+          expected = [ ];
+        };
+        # The `nixos` side of an aspect a home-only include brings is dropped too.
+        testNestedNixosIncludeIsDropped = {
+          expr = dropped {
+            valou.includes = [ (include [ "applications" "networking" ] "ssh") ];
+            applications.networking.ssh = {
+              homeManager = { };
+              includes = [ (include [ ] "secrets") ];
+            };
+            secrets.nixos = { };
+            hogwarts = { };
+          };
+          expected = [
+            {
+              host = "hogwarts";
+              user = "valou";
+              aspect = "secrets";
+            }
+          ];
+        };
+        testUsersOwnNixosIsDropped = {
+          expr = dropped {
+            valou.nixos = { };
+            hogwarts = { };
+          };
+          expected = [
+            {
+              host = "hogwarts";
+              user = "valou";
+              aspect = "valou";
+            }
+          ];
+        };
+        # den's own aspects (batteries) aren't walked: den throws on some.
+        testForeignAspectsAreNotWalked = {
+          expr = droppedNixosContent {
+            aspects = {
+              valou.includes = [ (include [ "den" "batteries" ] "define-user") ];
+              den.batteries.define-user = {
+                nixos = { };
+                includes = throw "read";
+              };
+              hogwarts = { };
+            };
+            hostUsers.hogwarts = [ "valou" ];
+            isLocal = path: !(lib.hasPrefix "den." path);
+          };
+          expected = [ ];
+        };
+        # Against den itself, so the check can't pass by walking nothing.
+        testRealUserReachesFish = {
+          expr = lib.elem "applications.shells.fish" (
+            reachedAspectPaths {
+              aspects = den.aspects;
+              isLocal = isLocalAspect;
+            } [ "valou" ]
+          );
+          expected = true;
         };
       };
     in

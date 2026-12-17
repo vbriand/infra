@@ -55,7 +55,7 @@ A bare `policy.include` straight in an `includes` list, with no `when` around it
 
 Since den #694, `nixos` content that a user aspect writes stays with the user. A host receives what the user addresses to it through `provides.<host>` / `provides.to-hosts`, via `den.batteries.mutual-provider`. That battery is enabled for every host in `modules/defaults.nix`.
 
-Something included directly on a user, rather than under `provides.<host>`, loses its `nixos` part. Without it, plasma's portal settings didn't reach hogwarts, and the build failed with a Flatpak assertion.
+Something included directly on a user, rather than under `provides.<host>`, loses its `nixos` part. Without it, plasma's portal settings didn't reach hogwarts, and the build failed with a Flatpak assertion. The `dropped-nixos-content` check (`modules/schema/aspects.nix`) fails on such an aspect unless the host also gets it through its own includes or the user's `provides`. It reads includes as listed, so an aspect behind a guard such as `whenSteam` counts as reached by neither side.
 
 ## steam-config-nix per-app options need `submoduleWith`
 
