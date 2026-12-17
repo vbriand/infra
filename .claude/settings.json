@@ -8,7 +8,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo test | gpg --clearsign --batch --pinentry-mode error >/dev/null 2>&1 || echo \"GPG agent cache is cold, so commits cannot be signed. Before starting work, ask the user to warm it with: ! echo | gpg --clearsign >/dev/null\""
+            "command": "echo test | gpg --clearsign --batch --pinentry-mode error >/dev/null 2>&1 || echo \"GPG agent cache is cold, so commits cannot be signed yet. Before the first commit, not before starting work, the user warms it with: ! echo | gpg --clearsign >/dev/null (the gpg-signed-commits memory says when to ask)\""
           }
         ]
       }

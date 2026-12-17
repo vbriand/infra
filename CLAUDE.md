@@ -2,7 +2,7 @@
 
 This repo is built on den. Before writing or debugging aspects, query den's docs with Context7 (`/denful/den`) and read `docs/den-gotchas.md`, which covers the silent failures the docs don't mention. Context7 may serve another den version's docs: when it disagrees with the code or lacks a feature, or before copying den code (helpers, generators), read the pinned version's docs under `$(nix flake archive --json | jq -r .inputs.den.path)/docs/src/content/docs/`. To check a refactor, run `nix run .#compare-builds -- <ref>`.
 
-Before settling a design's settings, tests or names, read `CODING_STANDARDS.md`: its rules bind design choices, not only review.
+Before proposing a design (grilling, specs, tickets) or settling its settings, tests or names, read `CODING_STANDARDS.md`: its rules bind design choices, not only review.
 
 ## Dev shell
 
