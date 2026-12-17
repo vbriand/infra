@@ -75,9 +75,9 @@ Moving the repo's pinned inputs forward to newer versions. It changes what a hos
 _Avoid_: Bump, flake update, auto-update
 
 **Checkout**:
-A user's copy of this repo on a host, kept in their home. The user's Upgrades on that host build from it.
+A user's copy of this repo on a host, kept in their home. The Upgrades the user starts on that host build from it. A host too weak to build its own configuration has none.
 _Avoid_: Flake path, repo path, working copy, clone
 
 **Upgrade**:
-Switching a host, or a user's home on it, to the configuration in a Checkout. It is always started by hand on the host.
+Switching a host, or a user's home on it, to the configuration in a Checkout. It is always started by hand: on the host itself, or, for a host with no Checkout, on another host, whose Checkout builds it and sends it over.
 _Avoid_: Update (of a host), rebuild, deploy
