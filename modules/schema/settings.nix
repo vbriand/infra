@@ -1,6 +1,7 @@
 # Per-aspect settings on hosts and users. An aspect declares `settings` next to
 # its classes and reads them back in a class module as
-# `home.user.settings.<aspect path>` or `home.host.settings.<aspect path>`.
+# `user.settings.<aspect path>` or `host.settings.<aspect path>` (in a
+# `homeManager` module, `user` and `host` default to `home`'s: docs/den-gotchas.md).
 {
   den,
   isAspectKey,

@@ -11,23 +11,43 @@ valou's home is the standalone `den.homes.x86_64-linux."valou@hogwarts"`, with n
 
 `user` is the user's entry on the host (`den.hosts.<system>.<host>.users.<name>`), with the user's own `den.users.<name>` definitions merged into it, and `home.host` is the same host as `host`; `home.user` is that same user entry.
 
-There is one silent exception: for an aspect reached through `valou.provides.hogwarts.includes` (rather than included by valou directly), a `homeManager = { user, ... }:` module is **dropped** from valou's standalone home, while a `homeManager = { home, ... }:` module in the same place is applied with `home.user` and `home.host` bound. So in `homeManager` modules, read entity facts through `home` (`home.user.identity`, `home.user.settings.<path>`, `home.host.settings.<path>`), which works wherever the aspect is included.
+There is one silent exception: for an aspect reached through `valou.provides.hogwarts.includes` (rather than included by valou directly), a `homeManager = { user, ... }:` or `{ host, ... }:` module is **dropped** from valou's standalone home, and so is an aspect-level function taking either, while a `homeManager = { home, ... }:` module in the same place is applied with `home.user` and `home.host` bound (den `956841b`, #87). A home built inside a host has the opposite gap: it never binds `home` (see "A home built inside a host binds no `home`" below). So no one argument is bound in every home: take whichever is, as below.
 
 A `homeManager` block written directly in `provides.<host>`, rather than in an aspect it includes, does land in the standalone home: a probe (den `4b2873a`, #65) put `home.packages = [ pkgs.cowsay ]` in valou's `provides.hogwarts`, and cowsay showed up in valou@hogwarts and was absent without it.
 
 The `nixos` side has no such exception: in an aspect a user reaches through `provides.to-hosts`, a `nixos = { host, user, ... }:` module gets both, with `user` the user whose aspect addressed the host (den `4b2873a`; `i18n.input-method` reads `user.settings` this way).
 
-Read entity facts inside the class module, and leave the aspect itself a plain attrset:
+Read entity facts inside the class module, and leave the aspect itself a plain attrset. In a `homeManager` module, take `home` with a `null` default and default `user` and `host` to its fields, so the module reads `user` and `host` in either kind of home:
 
 ```nix
 den.aspects.example = {
-  homeManager = { home, ... }: {
-    programs.example.author = home.user.identity.displayName;
-  };
+  # `user` or `home.user`, whichever this home binds.
+  homeManager =
+    {
+      home ? null,
+      user ? home.user,
+      ...
+    }:
+    {
+      programs.example.author = user.identity.displayName;
+    };
 };
 ```
 
-Both forms build the same config, but an aspect written as a function is missed by aspect detection (`hasAspect`, behind the "when Steam" guard; see below).
+den applies a module whose context arguments all have defaults in every home, binding those it has: a probe (den `956841b`, #87) found this module landed, with valou's merged settings, in the standalone home and in a home built inside a host, whether valou included the aspect directly or through `provides.<host>`. `nh`, `ssh`, `syncthing` and `kodi` read their settings this way. An aspect reached only by hogwarts' standalone home may still take `home` alone, but it is dropped silently if a home built inside a host ever includes it.
+
+An aspect-level function builds the same config, but it is missed by aspect detection (`hasAspect`, behind the "when Steam" guard; see below).
+
+## A home built inside a host binds no `home`
+
+A probe (den `956841b`, #87) built valou's home inside a throwaway host (`users.valou.classes = [ "homeManager" ]`), with valou's base aspect and Plasma through `provides.<host>`. It found:
+
+- `home` is never bound there, so every `homeManager = { home, ... }:` module, and every aspect-level function taking `home`, is **dropped** without an error: `nh`, `ssh`, `syncthing` and `kodi` vanished from the home while it still evaluated. Use the defaulting form above.
+- `user`, `host` and `osConfig` are bound in every `homeManager` module and aspect-level function, whether valou includes the aspect directly or through `provides.<host>`. `user.settings` holds valou's `den.users.valou` values merged in, as in the standalone home.
+- `hasAspect` sees the host's aspects there: a `policy.when` on `hardware.audio`, which only the host includes, passed in the home, unlike the standalone home (see "`hasAspect` doesn't see a host's aspects from the standalone home" below).
+- Without `"homeManager"` in the user's `classes` on that host, den doesn't import Home Manager at all, and every `homeManager` module is dropped. den's default is `[ "user" ]`.
+- sops-nix's home module works as in the standalone home: the home declares its secrets and installs them through the same `sops-nix` user service, decrypting with the age key under the home. That home isn't in `homeConfigurations`, so the `sops-manifests` check (`modules/dev.nix`) also walks each host's `home-manager.users`.
+- Plasma's `osConfig` read, its `{ host, ... }:` include of `nixos` content, and `i18n.input-method`'s `{ host, user, ... }:` module through `provides.to-hosts` all landed as on hogwarts.
 
 ## `hasAspect` misses aspects written as functions
 
@@ -156,7 +176,7 @@ Remove it with `git rm --cached modules/zz-probe.nix && rm modules/zz-probe.nix`
 
 ## Testing an aspect's `homeManager` module without den
 
-`den.aspects.<path>.homeManager` is the plain module, so a test can build a bare home from it with `homeConfigWith` (`modules/schema/home-config.nix`), as `fish-tests.nix` does for fish and better-commits. That home has no den context: a module that takes `home`, `user` or `host` fails with `attribute 'home' missing`, but only when an option that reads it is evaluated, since module arguments are lazy. A probe (den `4b2873a`, #74) fed the `nh` aspect to `homeConfigWith`: `programs.nh.enable` evaluated to `true`, while `programs.nh.flake`, which reads `home.user.settings`, threw. So a passing test doesn't show that such a module evaluates in full. For an aspect that reads den context, set the option it provides by hand instead, as `fish-tests.nix` sets `programs.git.enable` in place of the git aspect.
+`den.aspects.<path>.homeManager` is the plain module, so a test can build a bare home from it with `homeConfigWith` (`modules/schema/home-config.nix`), as `fish-tests.nix` does for fish and better-commits. That home has no den context: a module that takes `home`, `user` or `host` fails with `attribute 'home' missing` (or, with the defaulting form above, `expected a set but found null`), but only when an option that reads it is evaluated, since module arguments are lazy. A probe (den `4b2873a`, #74) fed the `nh` aspect to `homeConfigWith`: `programs.nh.enable` evaluated to `true`, while `programs.nh.flake`, which reads `home.user.settings`, threw. So a passing test doesn't show that such a module evaluates in full. For an aspect that reads den context, set the option it provides by hand instead, as `fish-tests.nix` sets `programs.git.enable` in place of the git aspect.
 
 ## Every entity has every aspect's settings
 

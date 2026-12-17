@@ -147,11 +147,20 @@ in
               nixos.config.system.build.sops-nix-manifest
               nixos.config.system.build.sops-nix-users-manifest
             ]) (lib.attrValues nixosConfigs);
+            # A home built inside a host (ADR 0002) isn't in homeConfigurations,
+            # only in its host's home-manager.users, named here `<user>@<host>`.
+            hostHomes = lib.concatMapAttrs (
+              hostName: nixos:
+              lib.mapAttrs' (userName: homeConfig: lib.nameValuePair "${userName}@${hostName}" homeConfig) (
+                nixos.config.home-manager.users or { }
+              )
+            ) nixosConfigs;
+            homeConfigs = lib.mapAttrs (_: home: home.config) homes // hostHomes;
             # The home manifest is only reachable through the script that installs it.
             # A home with no secret has neither, as sops-nix then installs nothing.
             homeScripts = lib.mapAttrs (
-              _: home: lib.head home.config.systemd.user.services.sops-nix.Service.ExecStart
-            ) (lib.filterAttrs (_: home: (home.config.sops.secrets or { }) != { }) homes);
+              _: homeConfig: lib.head homeConfig.systemd.user.services.sops-nix.Service.ExecStart
+            ) (lib.filterAttrs (_: homeConfig: (homeConfig.sops.secrets or { }) != { }) homeConfigs);
           in
           pkgs.runCommand "sops-manifests" { nativeBuildInputs = [ pkgs.gnugrep ]; } ''
             # Naming each manifest here is what makes Nix build it.

@@ -30,10 +30,16 @@
       };
     };
 
+    # `user` or `home.user`, whichever this home binds (docs/den-gotchas.md).
     homeManager =
-      { home, config, ... }:
+      {
+        config,
+        home ? null,
+        user ? home.user,
+        ...
+      }:
       let
-        inherit (home.user.settings.nh) checkout;
+        inherit (user.settings.nh) checkout;
       in
       {
         programs.nh = {
