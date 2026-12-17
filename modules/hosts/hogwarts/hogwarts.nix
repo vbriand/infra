@@ -3,6 +3,7 @@
   den.aspects.hogwarts = {
     includes = with den.aspects; [
       bootable
+      disks.btrfs-root
       applications.development.editors.emacs
       applications.shells.fish
       flatpak
