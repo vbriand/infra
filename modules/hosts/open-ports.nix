@@ -1,14 +1,12 @@
 # Checks each host's open firewall ports against modules/hosts/<host>/open-ports.txt,
 # so a port an aspect opens as a side effect (sshd's 22, once) fails
 # `nix flake check` and shows in review as a change to that file.
-{ inputs, lib, ... }:
+{ lib, nixosHostsOn, ... }:
 {
   perSystem =
     { pkgs, system, ... }:
     let
-      hosts = lib.filterAttrs (_: nixos: nixos.pkgs.stdenv.hostPlatform.system == system) (
-        inputs.self.nixosConfigurations or { }
-      );
+      hosts = nixosHostsOn system;
 
       # One line per open port or range, "<protocol> <port>[-<last>][ on <interface>]",
       # sorted by interface, protocol, then port; "all on <interface>" for a

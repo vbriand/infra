@@ -7,7 +7,7 @@
 #   first mount of the filesystem, so the others' value is ignored.
 #
 # A device mounted only whole, with no subvolumes, passes.
-{ inputs, lib, ... }:
+{ lib, nixosHostsOn, ... }:
 let
   # The last of `options` starting with `prefix`, or null.
   lastOption = prefix: options: lib.findFirst (lib.hasPrefix prefix) null (lib.reverseList options);
@@ -73,9 +73,7 @@ in
   perSystem =
     { pkgs, system, ... }:
     let
-      hosts = lib.filterAttrs (_: nixos: nixos.pkgs.stdenv.hostPlatform.system == system) (
-        inputs.self.nixosConfigurations or { }
-      );
+      hosts = nixosHostsOn system;
       problems = lib.filterAttrs (_: hostProblems: hostProblems != [ ]) (
         lib.mapAttrs (_: nixos: btrfsMountProblems nixos.config.fileSystems) hosts
       );

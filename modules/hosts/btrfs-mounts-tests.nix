@@ -3,7 +3,11 @@
 { btrfsMountProblems, ... }:
 {
   perSystem =
-    { pkgs, lib, ... }:
+    {
+      lib,
+      unitTestChecks,
+      ...
+    }:
     let
       mount = fsType: device: mountPoint: options: {
         ${mountPoint} = {
@@ -24,7 +28,7 @@
 
       passes = fileSystems: btrfsMountProblems (lib.mergeAttrsList fileSystems) == [ ];
 
-      failures = lib.debug.runTests {
+      tests = {
         # The top level mounted at /partition-root, as hogwarts once did.
         testFailsOnTopLevelBesideSubvolumes = {
           expr = passes [
@@ -104,10 +108,10 @@
       };
     in
     {
-      checks.btrfs-mounts-helpers =
-        if failures == [ ] then
-          pkgs.writeText "btrfs-mounts-helpers" "ok"
-        else
-          throw "btrfs mounts tests failed:\n${lib.generators.toPretty { } failures}";
+      checks = unitTestChecks {
+        subject = "btrfs-mounts";
+        kind = "helpers";
+        inherit tests;
+      };
     };
 }
