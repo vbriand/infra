@@ -15,12 +15,16 @@
       example = "keys/ssh/alice";
     };
 
-    # Also reached from a host's includes, so the user comes from `home`:
-    # a `user` argument isn't bound there and would skip this module.
+    # `user` or `home.user`, whichever this home binds (docs/den-gotchas.md).
     homeManager =
-      { config, home, ... }:
+      {
+        config,
+        home ? null,
+        user ? home.user,
+        ...
+      }:
       let
-        inherit (home.user.settings.applications.networking.ssh) keySecret;
+        inherit (user.settings.applications.networking.ssh) keySecret;
       in
       {
         programs.ssh = {

@@ -11,21 +11,23 @@
       example = "tvheadend.local";
     };
 
+    # `host` or `home.host`, whichever this home binds (docs/den-gotchas.md).
     homeManager =
       {
         config,
-        home,
+        home ? null,
+        host ? home.host,
         pkgs,
         ...
       }:
       let
-        inherit (home.host.settings.applications.media.kodi.tvheadend) host;
+        tvheadendHost = host.settings.applications.media.kodi.tvheadend.host;
         # Imported under the name home-manager gives a plain path source, so
         # the file lands at the store path `./kodi-pvr.hts.xml` would.
         pvrConfig = builtins.path {
           name = config.lib.strings.storeFileName "kodi-pvr.hts.xml";
           path = builtins.toFile "kodi-pvr.hts.xml" (
-            builtins.replaceStrings [ "@host@" ] [ host ] (builtins.readFile ./kodi-pvr.hts.xml)
+            builtins.replaceStrings [ "@host@" ] [ tvheadendHost ] (builtins.readFile ./kodi-pvr.hts.xml)
           );
         };
       in
@@ -35,7 +37,7 @@
           package = pkgs.kodi-gbm.withPackages (addOns: with addOns; [ pvr-hts ]);
         };
 
-        home.file = lib.mkIf (host != null) {
+        home.file = lib.mkIf (tvheadendHost != null) {
           ".kodi/userdata/addon_data/pvr.hts/instance-settings-1.xml".source = pvrConfig;
         };
       };
