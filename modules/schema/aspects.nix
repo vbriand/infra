@@ -3,11 +3,14 @@
 # den skips an aspect nothing includes without a word, so a dropped include
 # shows only as config missing from the build. The `unreached-aspects` check
 # fails on any aspect of this repo with content of its own that no host or
-# home resolves. `nix eval --raw .#entities.<host>.aspectTree` (entities.nix)
+# home resolves. The `dropped-nixos-content` check fails on an aspect whose
+# `nixos` content a host only gets through a user's own includes, which den
+# keeps from the host. `nix eval --raw .#entities.<host>.aspectTree` (entities.nix)
 # shows the include path to each aspect a host resolves, its users' included.
 {
   config,
   den,
+  includedAspectPaths,
   inputs,
   lib,
   ...
@@ -85,6 +88,65 @@ let
   # den throws while computing the includes of some of its own nodes (`default`,
   # its batteries, anonymous host and user nodes), so only this repo's are read.
   isDefinedHere = identity: definedHere ? ${lib.head (lib.splitString "/" identity)};
+  # The same, for a dotted path such as `applications.shells.fish`.
+  isLocalAspect = path: definedHere ? ${lib.head (lib.splitString "." path)};
+
+  # The dotted paths of `roots` and of every aspect they include, at any depth.
+  # Only aspects `isLocal` accepts have their includes read.
+  reachedAspectPaths =
+    { aspects, isLocal }:
+    roots:
+    let
+      walk =
+        seen: frontier:
+        let
+          new = lib.filter (path: !(seen ? ${path})) (lib.unique frontier);
+        in
+        if new == [ ] then
+          seen
+        else
+          walk (seen // lib.genAttrs new (_: true)) (
+            lib.concatMap (path: lib.optionals (isLocal path) (includedAspectPaths aspects path)) new
+          );
+    in
+    lib.attrNames (walk { } roots);
+
+  # The aspects whose `nixos` content den keeps from a host, as
+  # `{ host; user; aspect; }`: those a user on it reaches through their own
+  # aspect (its includes, at any depth) that the host reaches neither through
+  # its own aspect nor through the user's `provides.<host>` or
+  # `provides.to-hosts`. `hostUsers` maps each host to its users' names; only
+  # aspects `isLocal` accepts are read or reported.
+  droppedNixosContent =
+    {
+      aspects,
+      hostUsers,
+      isLocal,
+    }:
+    let
+      reached = reachedAspectPaths { inherit aspects isLocal; };
+      hasNixos = path: lib.attrByPath (lib.splitString "." path) { } aspects ? nixos;
+    in
+    lib.concatLists (
+      lib.mapAttrsToList (
+        host: users:
+        let
+          hostSide = lib.genAttrs (reached (
+            [ host ]
+            ++ lib.concatMap (user: [
+              "${user}.provides.${host}"
+              "${user}.provides.to-hosts"
+            ]) users
+          )) (_: true);
+        in
+        lib.concatMap (
+          user:
+          map (aspect: { inherit host user aspect; }) (
+            lib.filter (path: isLocal path && hasNixos path && !(hostSide ? ${path})) (reached [ user ])
+          )
+        ) users
+      ) hostUsers
+    );
 
   hostTree =
     host:
@@ -104,6 +166,14 @@ let
   ) entities) (_: true);
 
   unreached = lib.filter (id: !(reached ? ${id})) (aspectsWithContent definedHere);
+
+  dropped = droppedNixosContent {
+    aspects = den.aspects;
+    hostUsers = lib.mapAttrs (_: host: lib.attrNames host.users) (
+      lib.foldl' (all: system: all // system) { } (lib.attrValues config.den.hosts)
+    );
+    isLocal = isLocalAspect;
+  };
 in
 {
   _module.args = {
@@ -112,6 +182,9 @@ in
       aspectsWithContent
       aspectTree
       hostTree
+      isLocalAspect
+      reachedAspectPaths
+      droppedNixosContent
       ;
   };
 
@@ -127,5 +200,16 @@ in
             ${lib.concatMapStrings (id: "  ${id}\n") unreached}
             Include each where it belongs (a host's includes, or a user's provides.<host>),
             or delete it. `nix eval --raw .#entities.<host>.aspectTree` shows what a host gets.'';
+
+      checks.dropped-nixos-content =
+        if dropped == [ ] then
+          pkgs.writeText "dropped-nixos-content" "ok"
+        else
+          throw ''
+            These aspects reach a host only through a user's own includes, so den keeps their
+            nixos content from that host without a word (docs/den-gotchas.md):
+            ${lib.concatMapStrings (d: "  ${d.aspect} (${d.user} on ${d.host})\n") dropped}
+            A host-wide need goes in the host's includes (host-base for every host); a User's
+            choice goes in their provides.<host> or provides.to-hosts.'';
     };
 }
