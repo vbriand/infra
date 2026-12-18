@@ -5,6 +5,7 @@
   den.aspects.host-base = {
     includes = with den.aspects; [
       bootable
+      disks.btrfs-root
       applications.security.gpg
       secrets.passwords
       hardware.audio

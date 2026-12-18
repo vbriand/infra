@@ -54,6 +54,12 @@ _Avoid_: Keymap, physical layout
 A layout a User can switch to with a hotkey instead of their host's Keyboard layout, which stays active by default. The keys type it by position, whatever is printed on them. The input method is what switches between the two, not a layout itself.
 _Avoid_: Alternate layout, preferred layout
 
+### Disks
+
+**System disk**:
+The disk a host boots and runs from, which an install wipes and lays out from scratch. A host has at most one; any other disk (hogwarts' games disk) keeps its data across installs.
+_Avoid_: Root disk, boot disk, main disk, drive
+
 ### Games
 
 **Render size**:
