@@ -23,8 +23,12 @@
 }:
 let
   # Every declared host and user name, plus those named by standalone homes
-  # (`user@host`). Shared aspects must name none of them (docs/adr/0001).
-  hosts = lib.concatMap lib.attrValues (lib.attrValues config.den.hosts);
+  # (`user@host`). Shared aspects must name none of them (docs/adr/0001). A
+  # test fixture host publishes no configuration (`intoAttr = [ ]`), so it
+  # and its users are left out: they are named only in their test.
+  hosts = lib.filter (host: host.intoAttr != [ ]) (
+    lib.concatMap lib.attrValues (lib.attrValues config.den.hosts)
+  );
   entityNames = lib.unique (
     map (host: host.name) hosts
     ++ lib.concatMap (host: lib.attrNames host.users) hosts
