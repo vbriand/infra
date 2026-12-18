@@ -15,7 +15,7 @@
   den.aspects.disks.btrfs-root = {
     settings.device = lib.mkOption {
       description = ''
-        The host's system disk, wiped by an install. When null, the layout
+        The host's System disk, wiped by an install. When null, the layout
         configures nothing.
       '';
       default = null;

@@ -7,7 +7,7 @@
     applications.gaming.modsFolder = "/mnt/games/mods";
   };
 
-  # The system disk comes from disks.btrfs-root; only the games disk is
+  # The System disk comes from disks.btrfs-root; only the games disk is
   # declared here.
   den.aspects.hogwarts = {
     nixos =

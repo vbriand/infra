@@ -6,7 +6,9 @@
 # - subvolume mounts that disagree on `compress`: btrfs takes it from the
 #   first mount of the filesystem, so the others' value is ignored.
 #
-# A device mounted only whole, with no subvolumes, passes.
+# A device mounted only whole, with no subvolumes, passes. Devices are
+# compared as written: one filesystem named two ways (by-partlabel and
+# by-uuid) counts as two devices, so mixing names hides both mistakes.
 { inputs, lib, ... }:
 let
   # The last of `options` starting with `prefix`, or null.
