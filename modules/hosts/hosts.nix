@@ -32,6 +32,8 @@
       };
     };
     keyboard.layout = "us-intl";
+    # The system disk, laid out by disks.btrfs-root.
+    settings.disks.btrfs-root.device = "/dev/disk/by-id/nvme-Samsung_SSD_990_EVO_Plus_2TB_S7U7NU0Y417341K";
     # Only roles its users also have apply to them (modules/classes.nix).
     roles = [ "gaming" ];
     # The TV server on hogwarts' home network, for Kodi's PVR.
