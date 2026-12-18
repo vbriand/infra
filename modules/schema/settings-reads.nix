@@ -38,9 +38,9 @@ let
 
   # The dotted paths of the aspects the aspect at `path` lists in `includes`.
   # `aspects` is the `den.aspects` tree. An include is an aspect when it
-  # carries `meta.aspect-chain` and a name, so policies and guards are
-  # skipped. Its bare name is `name`, or `meta.name` where den sets no `name`:
-  # `meta.name` alone may be a location such as
+  # carries a `meta.aspect-chain` list and a name, so policies and guards
+  # (whose chain is null) are skipped. Its bare name is `name`, or `meta.name`
+  # where den sets no `name`: `meta.name` alone may be a location such as
   # "den.aspects.hogwarts.includes.[definition 1-entry 9]".
   includedAspectPaths =
     aspects: path:
@@ -48,7 +48,8 @@ let
       node = lib.attrByPath (lib.splitString "." path) { } aspects;
       nameOf = i: i.name or i.meta.name or null;
       includes = lib.filter (
-        i: builtins.isAttrs i && i ? meta.aspect-chain && builtins.isString (nameOf i)
+        i:
+        builtins.isAttrs i && builtins.isList (i.meta.aspect-chain or null) && builtins.isString (nameOf i)
       ) (if builtins.isList (node.includes or null) then node.includes else [ ]);
     in
     map (i: lib.concatStringsSep "." (i.meta.aspect-chain ++ [ (nameOf i) ])) includes;
