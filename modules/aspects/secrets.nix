@@ -21,7 +21,9 @@ in
 
   # The wiring to the secret store, and nothing that names a secret: an aspect
   # that declares a secret includes this one, and with no secret declared,
-  # sops-nix installs nothing.
+  # sops-nix installs nothing. Who can decrypt a secret is set per file, in
+  # nix-secrets' `.sops.yaml` (local clone: `~/Projects/nix-secrets`): see
+  # ADR 0003.
   den.aspects.secrets = {
     nixos =
       let
