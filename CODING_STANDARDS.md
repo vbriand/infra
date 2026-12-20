@@ -15,7 +15,9 @@ Conventions to check in review. Formatting and evaluation are already enforced b
 
 ## Games
 
-- **One aspect per game**, `applications.gaming.games.<slug>`, holding only that game's `programs.steam.config.apps.<id>` and its files. A game doesn't include `steam`, and there's no aspect bundling all games.
+Before writing or proposing a game's Steam config, read the pinned steam-config-nix docs under `$(nix flake archive --json | jq -r '.inputs["steam-config-nix"].path')/docs/content/docs/`: `manage-files.md` for `place`, `patch` and `remove` (a directory `source` is merged into what's already at the target), `unreal-engine.md` for Unreal games.
+
+- **One aspect per game**, `applications.gaming.games.<slug>`, holding only that game's `programs.steam.config.apps.<id>` and its files, including the activation step that extracts its Mods folder archives. A game doesn't include `steam`, and there's no aspect bundling all games.
 - **Games are chosen per user and host**, in the user's games list (`modules/users/valou/games.nix`), wrapped in `whenSteam` so they only apply where Steam is present.
 - **GameMode is on by default**, from `steam.nix`. A game sets `gamemode = false;` only to opt out, and never lists `gamemoderun` itself.
 - **gamescope goes through `gamescopeWrapper`** (`modules/aspects/applications/gaming/gamescope.nix`): `output` is one of the Main display's modes, `render` (an absolute Render size) or `renderScale` (a Render scale of `output`) sets what the game draws at, and `flags` holds the rest.
