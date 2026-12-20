@@ -3,7 +3,8 @@
 # `checks = unitTestChecks { subject = "nh"; kind = "settings"; inherit tests; };`.
 # `kind` names what the tests cover (CODING_STANDARDS.md, "Shared helpers"):
 # `helpers` for pure helpers, `settings` for a setting's accept/reject rules,
-# `guards` for both sides of a shared aspect's guards.
+# `guards` for both sides of a shared aspect's guards, `fixture` for what a
+# fixture host that includes an aspect ends up with.
 {
   perSystem =
     { pkgs, lib, ... }:
@@ -19,6 +20,7 @@
             "helpers"
             "settings"
             "guards"
+            "fixture"
           ];
           name = "${subject}-${kind}";
           failures = lib.debug.runTests tests;
