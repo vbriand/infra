@@ -9,7 +9,11 @@
 }:
 {
   perSystem =
-    { pkgs, lib, ... }:
+    {
+      lib,
+      unitTestChecks,
+      ...
+    }:
     let
       include = chain: name: {
         meta = {
@@ -41,7 +45,7 @@
         ];
       };
 
-      failures = lib.debug.runTests {
+      tests = {
         testReadsThroughUserAndHost = {
           expr = settingsReadsIn ''
             inherit (home.user.settings.applications.gaming.steam) userIdSecret;
@@ -157,10 +161,10 @@
       };
     in
     {
-      checks.settings-reads-helpers =
-        if failures == [ ] then
-          pkgs.writeText "settings-reads-helpers-tests" "ok"
-        else
-          throw "settings-reads helpers tests failed:\n${lib.generators.toPretty { } failures}";
+      checks = unitTestChecks {
+        subject = "settings-reads";
+        kind = "helpers";
+        inherit tests;
+      };
     };
 }

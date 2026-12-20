@@ -2,14 +2,18 @@
 { settingsOf, settingsRejected, ... }:
 {
   perSystem =
-    { pkgs, lib, ... }:
+    {
+      lib,
+      unitTestChecks,
+      ...
+    }:
     let
       str = lib.mkOption {
         type = lib.types.str;
         default = "default";
       };
 
-      failures = lib.debug.runTests {
+      tests = {
         testPathMirrorsAspectPath = {
           expr = settingsOf { applications.gaming.steam.settings.apiKeySecret = str; } {
             applications.gaming.steam.apiKeySecret = "steam/key";
@@ -83,10 +87,10 @@
       };
     in
     {
-      checks.settings-helpers =
-        if failures == [ ] then
-          pkgs.writeText "settings-helpers-tests" "ok"
-        else
-          throw "settings helper tests failed:\n${lib.generators.toPretty { } failures}";
+      checks = unitTestChecks {
+        subject = "settings";
+        kind = "helpers";
+        inherit tests;
+      };
     };
 }

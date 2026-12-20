@@ -2,13 +2,16 @@
 { den, settingsRejected, ... }:
 {
   perSystem =
-    { pkgs, lib, ... }:
+    {
+      unitTestChecks,
+      ...
+    }:
     let
       accepts =
         device:
         !(settingsRejected { inherit (den.aspects) disks; } { disks.btrfs-root = { inherit device; }; });
 
-      failures = lib.debug.runTests {
+      tests = {
         testDeviceAcceptsByIdPath = {
           expr = accepts "/dev/disk/by-id/nvme-Samsung_SSD_990_EVO_Plus_2TB_S7U7NU0Y417341K";
           expected = true;
@@ -32,10 +35,10 @@
       };
     in
     {
-      checks.btrfs-root-settings =
-        if failures == [ ] then
-          pkgs.writeText "btrfs-root-settings-tests" "ok"
-        else
-          throw "btrfs-root settings tests failed:\n${lib.generators.toPretty { } failures}";
+      checks = unitTestChecks {
+        subject = "btrfs-root";
+        kind = "settings";
+        inherit tests;
+      };
     };
 }

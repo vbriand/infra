@@ -35,7 +35,7 @@ in
   den.aspects.fixture-keyless.includes = [ den.batteries.define-user ];
 
   perSystem =
-    { pkgs, lib, ... }:
+    { lib, unitTestChecks, ... }:
     let
       accepts =
         authorizedKeys:
@@ -52,7 +52,7 @@ in
           ];
         }).config;
 
-      failures = lib.debug.runTests {
+      settingsTests = {
         testAuthorizedKeysAcceptsNone = {
           expr = accepts [ ];
           expected = true;
@@ -80,7 +80,9 @@ in
           expr = accepts [ "${key}\n${key}" ];
           expected = false;
         };
+      };
 
+      fixtureTests = {
         # Only the ed25519 key `secrets` declares, not NixOS' RSA one beside it.
         testHostKeyIsSecretsEd25519Only = {
           expr = nixos.services.openssh.hostKeys;
@@ -134,10 +136,16 @@ in
       };
     in
     {
-      checks.ssh-server =
-        if failures == [ ] then
-          pkgs.writeText "ssh-server-tests" "ok"
-        else
-          throw "ssh server tests failed:\n${lib.generators.toPretty { } failures}";
+      checks =
+        unitTestChecks {
+          subject = "ssh-server";
+          kind = "settings";
+          tests = settingsTests;
+        }
+        // unitTestChecks {
+          subject = "ssh-server";
+          kind = "fixture";
+          tests = fixtureTests;
+        };
     };
 }

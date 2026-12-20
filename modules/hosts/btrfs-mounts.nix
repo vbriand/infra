@@ -9,7 +9,7 @@
 # A device mounted only whole, with no subvolumes, passes. Devices are
 # compared as written: one filesystem named two ways (by-partlabel and
 # by-uuid) counts as two devices, so mixing names hides both mistakes.
-{ inputs, lib, ... }:
+{ lib, nixosHostsOn, ... }:
 let
   # The last of `options` starting with `prefix`, or null.
   lastOption = prefix: options: lib.findFirst (lib.hasPrefix prefix) null (lib.reverseList options);
@@ -75,9 +75,7 @@ in
   perSystem =
     { pkgs, system, ... }:
     let
-      hosts = lib.filterAttrs (_: nixos: nixos.pkgs.stdenv.hostPlatform.system == system) (
-        inputs.self.nixosConfigurations or { }
-      );
+      hosts = nixosHostsOn system;
       problems = lib.filterAttrs (_: hostProblems: hostProblems != [ ]) (
         lib.mapAttrs (_: nixos: btrfsMountProblems nixos.config.fileSystems) hosts
       );

@@ -10,7 +10,11 @@
 }:
 {
   perSystem =
-    { pkgs, lib, ... }:
+    {
+      lib,
+      unitTestChecks,
+      ...
+    }:
     let
       node = identity: includes: { inherit identity includes; };
       include = chain: name: {
@@ -27,7 +31,7 @@
           isLocal = _: true;
         };
 
-      failures = lib.debug.runTests {
+      tests = {
         testClassContentCounts = {
           expr = aspectsWithContent {
             hardware.audio.nixos.services.pipewire.enable = true;
@@ -232,10 +236,10 @@
       };
     in
     {
-      checks.aspects-helpers =
-        if failures == [ ] then
-          pkgs.writeText "aspects-helpers-tests" "ok"
-        else
-          throw "aspects helper tests failed:\n${lib.generators.toPretty { } failures}";
+      checks = unitTestChecks {
+        subject = "aspects";
+        kind = "helpers";
+        inherit tests;
+      };
     };
 }

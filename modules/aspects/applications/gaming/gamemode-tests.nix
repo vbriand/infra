@@ -2,7 +2,10 @@
 { den, settingsRejected, ... }:
 {
   perSystem =
-    { pkgs, lib, ... }:
+    {
+      unitTestChecks,
+      ...
+    }:
     let
       accepts =
         games:
@@ -10,7 +13,7 @@
           applications.gaming.gamemode.brightness = { inherit games; };
         });
 
-      failures = lib.debug.runTests {
+      tests = {
         testBrightnessAcceptsNull = {
           expr = accepts null;
           expected = true;
@@ -34,10 +37,10 @@
       };
     in
     {
-      checks.gamemode-settings =
-        if failures == [ ] then
-          pkgs.writeText "gamemode-settings-tests" "ok"
-        else
-          throw "gamemode settings tests failed:\n${lib.generators.toPretty { } failures}";
+      checks = unitTestChecks {
+        subject = "gamemode";
+        kind = "settings";
+        inherit tests;
+      };
     };
 }

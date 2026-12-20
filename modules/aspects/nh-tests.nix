@@ -2,12 +2,15 @@
 { den, settingsRejected, ... }:
 {
   perSystem =
-    { pkgs, lib, ... }:
+    {
+      unitTestChecks,
+      ...
+    }:
     let
       accepts =
         checkout: !(settingsRejected { inherit (den.aspects) nh; } { nh = { inherit checkout; }; });
 
-      failures = lib.debug.runTests {
+      tests = {
         testCheckoutAcceptsPathInHome = {
           expr = accepts "Projects/infra";
           expected = true;
@@ -27,10 +30,10 @@
       };
     in
     {
-      checks.nh-settings =
-        if failures == [ ] then
-          pkgs.writeText "nh-settings-tests" "ok"
-        else
-          throw "nh settings tests failed:\n${lib.generators.toPretty { } failures}";
+      checks = unitTestChecks {
+        subject = "nh";
+        kind = "settings";
+        inherit tests;
+      };
     };
 }
