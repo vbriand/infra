@@ -7,16 +7,16 @@
       ...
     }:
     let
-      # Just enough of a home for `gameModsFolder`: its host's Mods folder setting.
-      homeWith = folder: { host.settings.applications.gaming.modsFolder = folder; };
+      # Just enough of a host for `gameModsFolder`: its Mods folder setting.
+      hostWith = folder: { settings.applications.gaming.modsFolder = folder; };
 
       tests = {
         testGameModsFolderIsTheGameSubfolder = {
-          expr = gameModsFolder (homeWith "/srv/games/mods") "psychonauts";
+          expr = gameModsFolder (hostWith "/srv/games/mods") "psychonauts";
           expected = "/srv/games/mods/psychonauts";
         };
         testGameModsFolderNullWithoutHostFolder = {
-          expr = gameModsFolder (homeWith null) "psychonauts";
+          expr = gameModsFolder (hostWith null) "psychonauts";
           expected = null;
         };
       };
