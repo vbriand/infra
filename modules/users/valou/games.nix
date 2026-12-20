@@ -11,6 +11,7 @@
       broforce
       costume-quest2
       counter-strike2
+      crisol-theater-of-idols
       darwins-paradox
       fallout76
       la-noire
