@@ -1,6 +1,13 @@
 {
-  den.aspects.applications.gaming.games.borderlands-goty = { home, ... }: {
-    homeManager = { pkgs, ... }: {
+  # `host` or `home.host`, whichever this home binds (docs/den-gotchas.md).
+  den.aspects.applications.gaming.games.borderlands-goty.homeManager =
+    {
+      home ? null,
+      host ? home.host,
+      pkgs,
+      ...
+    }:
+    {
       programs.steam.config.apps."8980" = {
         name = "Borderlands GOTY";
         files = {
@@ -55,14 +62,14 @@
                 "Engine.GameEngine" = {
                   bSmoothFrameRate = true;
                   MinSmoothedFrameRate = 22;
-                  MaxSmoothedFrameRate = home.host.displays.main.modes.native.refreshRate;
+                  MaxSmoothedFrameRate = host.displays.main.modes.native.refreshRate;
                 };
                 VoIP.bHasVoiceEnabled = false;
                 SystemSettings = {
                   Fullscreen = true;
                   MaxShadowResolution = 4096;
-                  ResX = home.host.displays.main.modes.native.width;
-                  ResY = home.host.displays.main.modes.native.height;
+                  ResX = host.displays.main.modes.native.width;
+                  ResY = host.displays.main.modes.native.height;
                 };
               };
             };
@@ -82,5 +89,4 @@
         ];
       };
     };
-  };
 }

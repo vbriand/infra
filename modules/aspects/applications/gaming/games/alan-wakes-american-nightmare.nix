@@ -3,15 +3,17 @@ let
   game = "alan-wakes-american-nightmare";
 in
 {
+  # `host` or `home.host`, whichever this home binds (docs/den-gotchas.md).
   den.aspects.applications.gaming.games.${game}.homeManager =
     {
       config,
-      home,
+      home ? null,
+      host ? home.host,
       pkgs,
       ...
     }:
     let
-      gameMods = gameModsFolder home.host game;
+      gameMods = gameModsFolder host game;
     in
     {
       # https://www.nexusmods.com/alanwakesamericannightmare/mods/6

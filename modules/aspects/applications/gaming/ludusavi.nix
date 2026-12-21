@@ -16,11 +16,16 @@
       example = [ "/srv/games/SteamLibrary" ];
     };
 
-    # A host fact, read from `home.host`: bound in standalone homes too.
+    # `host` or `home.host`, whichever this home binds (docs/den-gotchas.md).
     homeManager =
-      { config, home, ... }:
+      {
+        config,
+        home ? null,
+        host ? home.host,
+        ...
+      }:
       let
-        inherit (home.host.settings.applications.gaming.ludusavi.daily-backup) extraSteamLibraries;
+        inherit (host.settings.applications.gaming.ludusavi.daily-backup) extraSteamLibraries;
       in
       {
         services.ludusavi = {
