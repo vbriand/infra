@@ -202,13 +202,17 @@ den sets `name` and `meta.loc` on each aspect, but passes neither to the aspect'
 
 ```nix
 let
-  game = "psychonauts";
+  game = "crisol-theater-of-idols";
 in
 {
   den.aspects.applications.gaming.games.${game}.homeManager =
-    { home, ... }:
+    {
+      home ? null,
+      host ? home.host,
+      ...
+    }:
     let
-      gameMods = gameModsFolder home game;
+      gameMods = gameModsFolder host game;
     in
     { … };
 }

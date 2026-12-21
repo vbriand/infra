@@ -11,7 +11,7 @@ in
       ...
     }:
     let
-      gameMods = gameModsFolder home game;
+      gameMods = gameModsFolder home.host game;
     in
     {
       # https://www.nexusmods.com/alanwake/mods/12

@@ -1,11 +1,11 @@
 { den, lib, ... }:
 {
   # A game's subfolder of the host's Mods folder (named after the game's
-  # aspect), or null when the host has none, e.g. `gameModsFolder home "psychonauts"`.
+  # aspect), or null when the host has none, e.g. `gameModsFolder host "psychonauts"`.
   _module.args.gameModsFolder =
-    home: game:
+    host: game:
     let
-      root = home.host.settings.applications.gaming.modsFolder;
+      root = host.settings.applications.gaming.modsFolder;
     in
     if root == null then null else "${root}/${game}";
 

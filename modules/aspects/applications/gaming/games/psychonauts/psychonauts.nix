@@ -14,7 +14,7 @@ in
   den.aspects.applications.gaming.games.${game} =
     { home, ... }:
     let
-      gameMods = gameModsFolder home game;
+      gameMods = gameModsFolder home.host game;
     in
     {
       homeManager = { config, pkgs, ... }: {
