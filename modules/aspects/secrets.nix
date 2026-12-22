@@ -65,7 +65,8 @@ in
       };
 
     # Opt-in for a host: every user on it gets their login password from
-    # `passwords/<user name>` in the store.
+    # `passwords/<user name>` in `passwords.yaml`, the file every host that
+    # includes this aspect can decrypt.
     passwords = {
       includes = [ den.aspects.secrets ];
 
@@ -76,7 +77,11 @@ in
         in
         {
           sops.secrets = lib.mapAttrs' (
-            _: user: lib.nameValuePair (passwordSecret user) { neededForUsers = true; }
+            _: user:
+            lib.nameValuePair (passwordSecret user) {
+              sopsFile = "${secretsPath}/passwords.yaml";
+              neededForUsers = true;
+            }
           ) host.users;
 
           users.users = lib.mapAttrs' (
