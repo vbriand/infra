@@ -67,6 +67,14 @@
         };
     };
 
+    provides.beauxbatons = {
+      # Aspects valou gets on beauxbatons only. Plasma is a trial: a lighter
+      # desktop may replace it on this weak host.
+      includes = with den.aspects; [
+        desktops.plasma
+      ];
+    };
+
     # user can provide NixOS configurations
     # to any host it is included on
     provides.to-hosts = {

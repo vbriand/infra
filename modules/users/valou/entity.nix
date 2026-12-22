@@ -27,7 +27,27 @@
 
       # Where the Checkout sits in the home, which a host may lay out differently.
       nh.checkout = lib.mkDefault "Projects/infra";
+
+      # The public half of valou's GitHub SSH key, which the Upgrades pushed
+      # from hogwarts log in with (ADR 0002).
+      applications.networking.ssh.server.authorizedKeys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGrQHariGm6P/9zg8Jem28b1NBgmzZ4N8KXc5qiGDySo"
+      ];
     };
+  };
+
+  # valou on beauxbatons, which declares no secret of theirs, so it needs no
+  # age key of valou's (the `beauxbatons-holds-no-user-secret` check keeps it so).
+  den.hosts.x86_64-linux.beauxbatons.users.valou = {
+    # Their home is built inside the host, so the Upgrade pushed from
+    # hogwarts switches it too (ADR 0002).
+    classes = [
+      "user"
+      "homeManager"
+    ];
+
+    # beauxbatons has no Checkout: it is too weak to build itself.
+    settings.nh.checkout = null;
   };
 
   # valou on hogwarts.
