@@ -187,7 +187,7 @@ Remove it with `git rm --cached modules/zz-probe.nix && rm modules/zz-probe.nix`
 A `nixos` module that reads `host` or `host.users` needs den's context, so test it on a den host that includes the aspect, as `server-tests.nix` does (den `956841b`, #85):
 
 - `intoAttr = [ ]` keeps the host out of `nixosConfigurations`, so CI, the open ports check and compare-builds' builds skip it. It still shows in the `entities` output, and `shared-aspects-name-no-entity` leaves out its name and its users' names.
-- Build it with `host.instantiate { modules = [ host.mainModule { nixpkgs.hostPlatform = host.system; } ]; }` from `config.den.hosts` in a test's `perSystem`. den's debug guide reads hosts through a `.#den` flake output, which this flake doesn't have; to look at a value while writing the test, expose it in the check's `passthru` and `nix eval` it there.
+- Build it with `fixtureNixosConfig "<host>"` (`modules/schema/fixture-nixos-config.nix`) in a test's `perSystem`: it runs `host.instantiate` with the host's `mainModule` and platform. den's debug guide reads hosts through a `.#den` flake output, which this flake doesn't have; to look at a value while writing the test, expose it in the check's `passthru` and `nix eval` it there.
 - `nixos.boot.isContainer = true` on the fixture's aspect lets its toplevel evaluate without a disk or a boot loader.
 - A fixture user gets no account until its aspect includes `den.batteries.define-user`; without it, the toplevel fails NixOS' `isNormalUser` and `group` assertions.
 - Set a User fact on `den.users.<name>`, not on the host's entry for the user: den merges it into `host.users.<name>`, the path a real User's facts take.
