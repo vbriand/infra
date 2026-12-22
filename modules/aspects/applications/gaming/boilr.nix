@@ -14,13 +14,17 @@
       };
     };
 
-    # Reached from a host's includes, so the user comes from `home`: a
-    # `user` argument isn't bound there and would skip this module.
+    # `user` or `home.user`, whichever this home binds (docs/den-gotchas.md).
     homeManager =
-      { config, home, ... }:
+      {
+        config,
+        home ? null,
+        user ? home.user,
+        ...
+      }:
       let
         # The key belongs to `steamgriddb`, which this aspect includes.
-        inherit (home.user.settings.applications.gaming.steamgriddb) apiKeySecret;
+        inherit (user.settings.applications.gaming.steamgriddb) apiKeySecret;
       in
       {
         sops = lib.mkIf (apiKeySecret != null) {

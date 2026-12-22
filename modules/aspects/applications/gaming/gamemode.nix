@@ -53,13 +53,19 @@ in
       };
     };
 
-    # Reached from a host's includes, so the user comes from `home`: a
-    # `user` argument isn't bound there and would skip this module.
+    # `user` and `host`, or `home.user` and `home.host`, whichever this home
+    # binds (docs/den-gotchas.md).
     homeManager =
-      { home, pkgs, ... }:
+      {
+        home ? null,
+        user ? home.user,
+        host ? home.host,
+        pkgs,
+        ...
+      }:
       let
-        inherit (home.user.settings.applications.gaming.gamemode) brightness;
-        main = home.host.displays.main;
+        inherit (user.settings.applications.gaming.gamemode) brightness;
+        main = host.displays.main;
         # Brightness is only set when the Main display is reachable over DDC/CI
         # and the user wants both values.
         controlsBrightness =

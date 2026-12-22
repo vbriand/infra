@@ -1,7 +1,14 @@
 { lib, gamescopeWrapper, ... }:
 {
-  den.aspects.applications.gaming.games.counter-strike2 = { home, ... }: {
-    homeManager = { pkgs, ... }: {
+  # `host` or `home.host`, whichever this home binds (docs/den-gotchas.md).
+  den.aspects.applications.gaming.games.counter-strike2.homeManager =
+    {
+      home ? null,
+      host ? home.host,
+      pkgs,
+      ...
+    }:
+    {
       programs.steam.config.apps."730" = {
         name = "Counter-Strike 2";
         env.ENABLE_LAYER_MESA_ANTI_LAG = "1";
@@ -9,7 +16,7 @@
           inherit pkgs;
           # Esports mode, or Native mode on a host without one; the
           # Main display is switched by hand for now (see #4).
-          output = lib.defaultTo home.host.displays.main.modes.native home.host.displays.main.modes.esports;
+          output = lib.defaultTo host.displays.main.modes.native host.displays.main.modes.esports;
           # 16:9 stretched to the output
           render = {
             width = 1920;
@@ -24,7 +31,7 @@
             "--backend"
             "wayland"
             "-O"
-            home.host.displays.main.connector
+            host.displays.main.connector
           ];
         };
         args = [
@@ -34,5 +41,4 @@
         allowDownloadsWhileRunning = "never";
       };
     };
-  };
 }

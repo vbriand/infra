@@ -1,6 +1,13 @@
 {
-  den.aspects.applications.gaming.games.la-noire = { home, ... }: {
-    homeManager = { pkgs, ... }: {
+  # `host` or `home.host`, whichever this home binds (docs/den-gotchas.md).
+  den.aspects.applications.gaming.games.la-noire.homeManager =
+    {
+      home ? null,
+      host ? home.host,
+      pkgs,
+      ...
+    }:
+    {
       programs.steam.config.apps."110800" = {
         name = "L.A. Noire";
         files.game = {
@@ -33,10 +40,9 @@
         dllOverrides.dinput8 = "n,b";
         args = [
           "-res"
-          (toString home.host.displays.main.modes.native.width)
-          (toString home.host.displays.main.modes.native.height)
+          (toString host.displays.main.modes.native.width)
+          (toString host.displays.main.modes.native.height)
         ];
       };
     };
-  };
 }

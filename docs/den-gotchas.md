@@ -34,7 +34,7 @@ den.aspects.example = {
 };
 ```
 
-den applies a module whose context arguments all have defaults in every home, binding those it has: a probe (den `956841b`, #87) found this module landed, with valou's merged settings, in the standalone home and in a home built inside a host, whether valou included the aspect directly or through `provides.<host>`. `nh`, `ssh`, `syncthing` and `kodi` read their settings this way. An aspect reached only by hogwarts' standalone home may still take `home` alone, but it is dropped silently if a home built inside a host ever includes it.
+den applies a module whose context arguments all have defaults in every home, binding those it has: a probe (den `956841b`, #87) found this module landed, with valou's merged settings, in the standalone home and in a home built inside a host, whether valou included the aspect directly or through `provides.<host>`. `nh`, `ssh`, `syncthing` and `kodi` read their settings this way. Every aspect function takes `home` this way, never alone: the `home-defaults` check (`modules/schema/home-defaults.nix`) fails on one under `modules/aspects` that takes `home` without a default.
 
 An aspect-level function builds the same config, but it is missed by aspect detection (`hasAspect`, behind the "when Steam" guard; see below).
 
