@@ -25,14 +25,23 @@
       };
     };
 
-    nixos = {
-      networking.firewall.allowedTCPPorts = [
-        22000
-      ];
-      networking.firewall.allowedUDPPorts = [
-        22000
-      ];
-    };
+    # Hosts include this aspect, so users' facts are read over `host.users`
+    # (docs/den-gotchas.md). With no device to sync with, nothing needs to
+    # reach Syncthing, so its ports stay closed.
+    nixos =
+      { host, ... }:
+      lib.mkIf
+        (lib.any (user: user.settings.applications.networking.syncthing.devices != { }) (
+          lib.attrValues host.users
+        ))
+        {
+          networking.firewall.allowedTCPPorts = [
+            22000
+          ];
+          networking.firewall.allowedUDPPorts = [
+            22000
+          ];
+        };
 
     # `user` or `home.user`, whichever this home binds (docs/den-gotchas.md).
     homeManager =
