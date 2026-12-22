@@ -1,9 +1,10 @@
 # Developer tooling for this repo:
 #   nix develop                          shell with commitlint, gh, jq, nix-diff, nixfmt, lefthook
 #   nix fmt                              format every .nix file
-#   nix flake check                      formatting, workflow lint, shared aspects naming no user,
-#                                        host or host mount point, + evaluation of every host and home,
-#                                        + every sops manifest and value checked against the pinned secrets
+#   nix flake check                      formatting, workflow lint, no executable file, shared
+#                                        aspects naming no user, host or host mount point,
+#                                        + evaluation of every host and home, + every sops
+#                                        manifest and value checked against the pinned secrets
 #   nix run .#compare-builds -- <ref>    compare every host and home build, and the entities,
 #                                        against a git ref
 #   nix run .#compare-builds -- --each <base>
@@ -78,6 +79,18 @@ in
       checks = {
         format = pkgs.runCommand "nixfmt-check" { nativeBuildInputs = [ pkgs.nixfmt ]; } ''
           find ${inputs.self} -name '*.nix' -print0 | xargs -0 nixfmt --check
+          touch $out
+        '';
+
+        # Every script runs through Nix, so an executable bit is a copy's leftover
+        # (a facter.json carried over on a USB stick, #114).
+        no-executable-files = pkgs.runCommand "no-executable-files" { } ''
+          found="$(find ${inputs.self} -type f -perm /111 -printf '%P\n')"
+          if [ -n "$found" ]; then
+            echo "Executable files; clear the bit with chmod -x:" >&2
+            echo "$found" >&2
+            exit 1
+          fi
           touch $out
         '';
 
