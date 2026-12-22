@@ -4,7 +4,7 @@
 #
 # The fixtures are den hosts that publish no configuration (`intoAttr = [ ]`),
 # so CI, the open ports check and compare-builds' builds don't see them.
-{ config, den, ... }:
+{ den, fixtureNixosConfig, ... }:
 {
   # Set on the User, as a real User's devices are (docs/den-gotchas.md).
   den.users.fixture-syncing.settings.applications.networking.syncthing.devices.fixture-peer.id =
@@ -37,22 +37,10 @@
   perSystem =
     { lib, unitTestChecks, ... }:
     let
-      nixosOf =
-        name:
-        let
-          host = config.den.hosts.x86_64-linux.${name};
-        in
-        (host.instantiate {
-          modules = [
-            host.mainModule
-            { nixpkgs.hostPlatform = host.system; }
-          ];
-        }).config;
-
       portsOf =
         name:
         let
-          inherit ((nixosOf name).networking) firewall;
+          inherit ((fixtureNixosConfig name).networking) firewall;
         in
         {
           tcp = firewall.allowedTCPPorts;

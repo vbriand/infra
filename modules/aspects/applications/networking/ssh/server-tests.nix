@@ -7,8 +7,8 @@
 # show in the `entities` output. Until a real host includes the server, it is
 # also what reaches the aspect for the `unreached-aspects` check.
 {
-  config,
   den,
+  fixtureNixosConfig,
   settingsRejected,
   ...
 }:
@@ -43,14 +43,7 @@ in
           applications.networking.ssh.server = { inherit authorizedKeys; };
         });
 
-      host = config.den.hosts.x86_64-linux.ssh-server-fixture;
-      nixos =
-        (host.instantiate {
-          modules = [
-            host.mainModule
-            { nixpkgs.hostPlatform = host.system; }
-          ];
-        }).config;
+      nixos = fixtureNixosConfig "ssh-server-fixture";
 
       settingsTests = {
         testAuthorizedKeysAcceptsNone = {

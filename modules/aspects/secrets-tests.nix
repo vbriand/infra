@@ -5,7 +5,7 @@
 # so CI, the sops-manifests check and compare-builds' builds don't see it; it
 # does show in the `entities` output. No `passwords/fixture-*` key exists in
 # nix-secrets, which only the manifest build would notice.
-{ config, den, ... }:
+{ den, fixtureNixosConfig, ... }:
 {
   den.hosts.x86_64-linux.passwords-fixture = {
     intoAttr = [ ];
@@ -24,14 +24,7 @@
   perSystem =
     { lib, unitTestChecks, ... }:
     let
-      host = config.den.hosts.x86_64-linux.passwords-fixture;
-      nixos =
-        (host.instantiate {
-          modules = [
-            host.mainModule
-            { nixpkgs.hostPlatform = host.system; }
-          ];
-        }).config;
+      nixos = fixtureNixosConfig "passwords-fixture";
 
       fixtureUsers = { inherit (nixos.users.users) fixture-alice fixture-bob; };
 
