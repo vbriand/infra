@@ -40,16 +40,18 @@
     settings.applications.media.kodi.tvheadend.host = "libreelec";
   };
 
-  # Define a standalone home-manager for valou.
+  # beauxbatons host, a Galaxy TabPro S Upgraded from hogwarts (ADR 0002);
+  # valou is listed on it in modules/users/valou/entity.nix.
+  den.hosts.x86_64-linux.beauxbatons = {
+    # The Main display (eDP-1, Native mode 2160×1440 at 60 Hz, scale 1.5)
+    # waits for its EDID, read from the panel after install: the schema
+    # requires one.
+    keyboard.layout = "fr";
+    # The System disk, laid out by disks.btrfs-root.
+    settings.disks.btrfs-root.device = "/dev/disk/by-id/ata-LITEON_CV1-8B128_002603102J4Q";
+  };
+
+  # valou's standalone home on hogwarts. On beauxbatons their home is built
+  # inside the host instead (ADR 0002).
   den.homes.x86_64-linux."valou@hogwarts" = { };
-
-  # Be sure to add nix-darwin input for this:
-  # den.hosts.aarch64-darwin.apple.users.alice = { };
-
-  # Other hosts can also have user valou.
-  # den.hosts.x86_64-linux.south = {
-  #   wsl = { }; # add nixos-wsl input for this.
-  #   users.valou = { };
-  #   users.orca = { };
-  # };
 }
