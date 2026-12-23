@@ -29,7 +29,7 @@ Before writing or proposing a game's Steam config, read the pinned steam-config-
 
 ## Packages
 
-- **A temporary override of a nixpkgs package** (to stand in for a fix nixpkgs hasn't merged) goes inline in the aspect that installs it, not in an overlay. It applies only while `pkgs.<name>.version` equals the broken version, and otherwise `throw`s a message naming its file, so the Lock update that brings the fix also removes the override. A comment links the upstream fix. Compare versions by equality, not `lib.versionOlder`: Nix ranks `6.0.0` below `6.0.0-beta5.3`, so a stable release would slip past.
+- **A temporary override of a nixpkgs package** (to stand in for a fix nixpkgs hasn't merged) goes inline in the aspect that installs it, not in an overlay. It applies only while `pkgs.<name>.version` equals the broken version, and otherwise `throw`s a message naming its file, so the Lock update that brings the fix also removes the override. A comment links the upstream fix. Compare versions by equality, not `lib.versionOlder`: Nix ranks `6.0.0` below `6.0.0-beta5.3`, so a stable release would slip past. A kernel module's override instead extends the package set where `boot.kernelPackages` is set (in `bootable.nix`), because the option takes a single definition.
 
 ## Specs
 
