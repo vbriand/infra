@@ -43,9 +43,16 @@
   # beauxbatons host, a Galaxy TabPro S Upgraded from hogwarts (ADR 0002);
   # valou is listed on it in modules/users/valou/entity.nix.
   den.hosts.x86_64-linux.beauxbatons = {
-    # The Main display (eDP-1, Native mode 2160×1440 at 60 Hz, scale 1.5)
-    # waits for its EDID, read from the panel after install: the schema
-    # requires one.
+    displays.main = {
+      connector = "eDP-1";
+      edid = "SDC 41001 0 50 2015 0";
+      scale = 1.5;
+      modes.native = {
+        width = 2160;
+        height = 1440;
+        refreshRate = 60;
+      };
+    };
     keyboard.layout = "fr";
     # The System disk, laid out by disks.btrfs-root.
     settings.disks.btrfs-root.device = "/dev/disk/by-id/ata-LITEON_CV1-8B128_002603102J4Q";
