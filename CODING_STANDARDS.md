@@ -34,6 +34,7 @@ Before writing or proposing a game's Steam config, read the pinned steam-config-
 ## Specs
 
 - **A spec that fixes what a host ends up with traces each value to the aspect that produces it**: open ports, mounts, secrets. Every aspect the host includes contributes, its users' `provides.<host>` and `host-base` included, so list each one's host side before stating the total. For an existing host, read its aspects with `nix eval --raw .#entities.<host>.aspectTree` and its open ports with `nix eval --raw .#checks.x86_64-linux.open-ports.actual.<host>`. #89 promised beauxbatons "exactly tcp 22" while `host-base` brought Syncthing's 22000 and the Plasma trial brought KDE Connect's 1714-1764.
+- **A step handed to a human is run first wherever the agent can run it**: probes, builds, copies into a scratch store, dry runs. Only the parts that need the human's hands, keys or devices stay untested, and the step names them. #90's first Upgrade relied on ADR 0002's untested claim that sshd and sudo were enough to push, and the fix's bootstrap then filled a tmpfs and probed with `date`, which the build sandbox lacks: three failed runs on hogwarts that the agent could have hit first.
 
 ## Shared helpers
 
