@@ -38,6 +38,11 @@
     roles = [ "gaming" ];
     # The TV server on hogwarts' home network, for Kodi's PVR.
     settings.applications.media.kodi.tvheadend.host = "libreelec";
+    # Signs what it builds, so the hosts it Upgrades take what it pushes.
+    settings.nh.signingKey = {
+      publicKey = "hogwarts-1:TBFOPRV94MqEYKvuVOOPDtUW5EY63N8z7cRgZDV+UK0=";
+      secret = "keys/nix-signing/hogwarts";
+    };
   };
 
   # beauxbatons host, a Galaxy TabPro S Upgraded from hogwarts (ADR 0002);
@@ -56,6 +61,7 @@
     keyboard.layout = "fr";
     # The System disk, laid out by disks.btrfs-root.
     settings.disks.btrfs-root.device = "/dev/disk/by-id/ata-LITEON_CV1-8B128_002603102J4Q";
+    settings.nh.upgradedFrom = "hogwarts";
   };
 
   # valou's standalone home on hogwarts. On beauxbatons their home is built
