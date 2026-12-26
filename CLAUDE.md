@@ -6,7 +6,7 @@ Before proposing a design (grilling, specs, tickets) or settling its settings, t
 
 ## Dev shell
 
-`gh`, `nixfmt` and the other tools in `modules/dev.nix` are only on PATH inside the dev shell: run them as `nix develop -c <tool>`.
+`gh`, `nixfmt` and the other tools in `modules/dev.nix` are only on PATH inside the dev shell: run them as `nix develop --quiet -c <tool>`.
 
 Work on an issue in a new worktree, `~/Projects/infra-<issue>` on its own branch: `main` is protected, and valou's Checkout holds their uncommitted work.
 
