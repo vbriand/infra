@@ -13,11 +13,8 @@
     nixos =
       { pkgs, ... }:
       {
-        # Not configured yet: only the tools, for disks.btrfs-root's subvolumes.
-        environment.systemPackages = with pkgs; [
-          snapper
-          snapper-gui
-        ];
+        # Not configured yet: only the tool, for disks.btrfs-root's subvolumes.
+        environment.systemPackages = [ pkgs.snapper ];
 
         fileSystems."/mnt/games" = {
           device = "/dev/disk/by-id/nvme-WD_BLACK_SN850X_4000GB_224519803434-part2";
