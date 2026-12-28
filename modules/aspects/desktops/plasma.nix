@@ -175,6 +175,9 @@ in
             shakeCursor.enable = false;
           };
         };
+        # Spectacle also takes Print by default, which keeps the key from games
+        # that need it, such as Lost Ark for its in-game pictures.
+        spectacle.shortcuts.launch = "Meta+Shift+S";
         configFile."kwinrc".Wayland = {
           "InputMethod" = {
             shellExpand = true;
