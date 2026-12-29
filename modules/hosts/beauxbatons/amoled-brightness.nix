@@ -9,19 +9,10 @@
 # removed here: the daemon has just sent it, and a second one locks the panel
 # again, which then ignores every write. To regenerate the profile, see #130: it
 # needs a Windows driver, Samsung's SAMOPanel.sys, that must never be committed.
+{ tabproSLinux, ... }:
 {
   den.aspects.beauxbatons.nixos =
     { lib, pkgs, ... }:
-    let
-      # Runs as root on the panel's raw AUX channel: review the daemon's diff
-      # before moving the pin.
-      src = pkgs.fetchFromGitHub {
-        owner = "maxfridbe";
-        repo = "galaxy-tabpro-s-linux";
-        rev = "1a834211266b7265fca99412caec7927be576118";
-        hash = "sha256-1YO5A9M/PbBrMFff3YkwzvqBjqVjq1iSzO9Zs1QVzSo=";
-      };
-    in
     {
       systemd.services.amoled-brightness = {
         description = "Brightness control for the AMOLED Main display";
@@ -30,7 +21,7 @@
         after = [ "systemd-backlight@backlight:intel_backlight.service" ];
         environment.TABPRO_S_AMOLED_PROFILE = "${./amoled-profile.json}";
         serviceConfig = {
-          ExecStart = "${lib.getExe pkgs.python3} ${src}/brightness/tabpro-s-brightness";
+          ExecStart = "${lib.getExe pkgs.python3} ${tabproSLinux pkgs}/brightness/tabpro-s-brightness";
           Restart = "always";
           RestartSec = 3;
 
