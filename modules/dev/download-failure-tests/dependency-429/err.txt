@@ -1,0 +1,35 @@
+these 2 derivations will be built:
+  /nix/store/ngjc6rh0c4m6gpgf74dbqzmikwliph13-only-429.tar.xz.drv
+  /nix/store/7yblsjapmziagwyvkyxcpzz9fpdrpqbx-dependency-429.drv
+building '/nix/store/ngjc6rh0c4m6gpgf74dbqzmikwliph13-only-429.tar.xz.drv'...
+error: Cannot build '/nix/store/ngjc6rh0c4m6gpgf74dbqzmikwliph13-only-429.tar.xz.drv'.
+       Reason: builder failed with exit code 1.
+       Output paths:
+         /nix/store/87a83b9hr262rssbz80b8bmip981g9kk-only-429.tar.xz
+       Last 20 log lines:
+       >
+       > trying http://127.0.0.1:8146/429/only-429.tar.xz
+       >   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+       >                                  Dload  Upload  Total   Spent   Left   Speed
+       >
+       >   0      0   0      0   0      0      0      0                              0
+       > curl: (22) The requested URL returned error: 429
+       > Warning: Problem : HTTP error. Retrying in 1 second. 3 retries left.
+       >
+       >   0      0   0      0   0      0      0      0                              0
+       > curl: (22) The requested URL returned error: 429
+       > Warning: Problem : HTTP error. Retrying in 2 seconds. 2 retries left.
+       >
+       >   0      0   0      0   0      0      0      0                              0
+       > curl: (22) The requested URL returned error: 429
+       > Warning: Problem : HTTP error. Retrying in 4 seconds. 1 retry left.
+       >
+       >   0      0   0      0   0      0      0      0                              0
+       > curl: (22) The requested URL returned error: 429
+       > error: cannot download only-429.tar.xz from any mirror
+       For full logs, run:
+         nix log /nix/store/ngjc6rh0c4m6gpgf74dbqzmikwliph13-only-429.tar.xz.drv
+error: Cannot build '/nix/store/7yblsjapmziagwyvkyxcpzz9fpdrpqbx-dependency-429.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/sjqp5zxvmjrlwiaqc4x7c4jzl3y8qxhb-dependency-429

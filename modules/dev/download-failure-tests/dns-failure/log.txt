@@ -1,0 +1,10 @@
+
+trying http://does-not-exist.invalid/x.tar.xz
+curl: (6) Could not resolve host: does-not-exist.invalid
+Warning: Problem : timeout. Retrying in 1 second. 3 retries left.
+curl: (6) Could not resolve host: does-not-exist.invalid
+Warning: Problem : timeout. Retrying in 2 seconds. 2 retries left.
+curl: (6) Could not resolve host: does-not-exist.invalid
+Warning: Problem : timeout. Retrying in 4 seconds. 1 retry left.
+curl: (6) Could not resolve host: does-not-exist.invalid
+error: cannot download dns-failure.tar.xz from any mirror

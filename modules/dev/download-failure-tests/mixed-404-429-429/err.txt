@@ -1,0 +1,35 @@
+this derivation will be built:
+  /nix/store/mrbgpwy15ym3vzhxhhs1r4k24ry2p3px-mixed-404-429-429.tar.xz.drv
+building '/nix/store/mrbgpwy15ym3vzhxhhs1r4k24ry2p3px-mixed-404-429-429.tar.xz.drv'...
+error: Cannot build '/nix/store/mrbgpwy15ym3vzhxhhs1r4k24ry2p3px-mixed-404-429-429.tar.xz.drv'.
+       Reason: builder failed with exit code 1.
+       Output paths:
+         /nix/store/rjsfvdd0s67zg2gwqh365m5abdn0ipga-mixed-404-429-429.tar.xz
+       Last 25 log lines:
+       > curl: (22) The requested URL returned error: 429
+       > Warning: Problem : HTTP error. Retrying in 4 seconds. 1 retry left.
+       >
+       >   0      0   0      0   0      0      0      0                              0
+       > curl: (22) The requested URL returned error: 429
+       >
+       > trying http://127.0.0.1:8146/429/b/mixed-404-429-429.tar.xz
+       >   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+       >                                  Dload  Upload  Total   Spent   Left   Speed
+       >
+       >   0      0   0      0   0      0      0      0                              0
+       > curl: (22) The requested URL returned error: 429
+       > Warning: Problem : HTTP error. Retrying in 1 second. 3 retries left.
+       >
+       >   0      0   0      0   0      0      0      0                              0
+       > curl: (22) The requested URL returned error: 429
+       > Warning: Problem : HTTP error. Retrying in 2 seconds. 2 retries left.
+       >
+       >   0      0   0      0   0      0      0      0                              0
+       > curl: (22) The requested URL returned error: 429
+       > Warning: Problem : HTTP error. Retrying in 4 seconds. 1 retry left.
+       >
+       >   0      0   0      0   0      0      0      0                              0
+       > curl: (22) The requested URL returned error: 429
+       > error: cannot download mixed-404-429-429.tar.xz from any mirror
+       For full logs, run:
+         nix log /nix/store/mrbgpwy15ym3vzhxhhs1r4k24ry2p3px-mixed-404-429-429.tar.xz.drv

@@ -1,0 +1,32 @@
+this derivation will be built:
+  /nix/store/r6k1zdbq2x4fwrl0fl8dz7qxvm3vh26w-timeout-then-429.tar.xz.drv
+building '/nix/store/r6k1zdbq2x4fwrl0fl8dz7qxvm3vh26w-timeout-then-429.tar.xz.drv'...
+error: Cannot build '/nix/store/r6k1zdbq2x4fwrl0fl8dz7qxvm3vh26w-timeout-then-429.tar.xz.drv'.
+       Reason: builder failed with exit code 1.
+       Output paths:
+         /nix/store/i49gjy8smpwaymzps8gn201sksn9dmgv-timeout-then-429.tar.xz
+       Last 22 log lines:
+       >
+       > trying http://127.0.0.1:8146/stall-then-429/timeout-then-429.tar.xz
+       >   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+       >                                  Dload  Upload  Total   Spent   Left   Speed
+       >
+       >   0      0   0      0   0      0      0      0                              0
+       >   0      0   0      0   0      0      0      0           00:01              0
+       >   0      0   0      0   0      0      0      0           00:02              0
+       > curl: (28) Operation timed out after 2005 milliseconds with 0 bytes received
+       > Warning: Problem : timeout. Retrying in 1 second. 3 retries left.
+       >
+       >   0      0   0      0   0      0      0      0                              0
+       > curl: (22) The requested URL returned error: 429
+       > Warning: Problem : HTTP error. Retrying in 2 seconds. 2 retries left.
+       >
+       >   0      0   0      0   0      0      0      0                              0
+       > curl: (22) The requested URL returned error: 429
+       > Warning: Problem : HTTP error. Retrying in 4 seconds. 1 retry left.
+       >
+       >   0      0   0      0   0      0      0      0                              0
+       > curl: (22) The requested URL returned error: 429
+       > error: cannot download timeout-then-429.tar.xz from any mirror
+       For full logs, run:
+         nix log /nix/store/r6k1zdbq2x4fwrl0fl8dz7qxvm3vh26w-timeout-then-429.tar.xz.drv

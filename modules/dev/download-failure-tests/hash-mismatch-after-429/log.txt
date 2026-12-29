@@ -1,0 +1,28 @@
+
+trying http://127.0.0.1:8146/429/hash-mismatch-after-429.tar.xz
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+
+  0      0   0      0   0      0      0      0                              0
+curl: (22) The requested URL returned error: 429
+Warning: Problem : HTTP error. Retrying in 1 second. 3 retries left.
+
+  0      0   0      0   0      0      0      0                              0
+curl: (22) The requested URL returned error: 429
+Warning: Problem : HTTP error. Retrying in 2 seconds. 2 retries left.
+
+  0      0   0      0   0      0      0      0                              0
+curl: (22) The requested URL returned error: 429
+Warning: Problem : HTTP error. Retrying in 4 seconds. 1 retry left.
+
+  0      0   0      0   0      0      0      0                              0
+curl: (22) The requested URL returned error: 429
+
+trying http://127.0.0.1:8146/ok/hash-mismatch-after-429.tar.xz
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+
+  0      0   0      0   0      0      0      0                              0
+100      6 100      6   0      0  14705      0                              0
+100      6 100      6   0      0  14018      0                              0
+100      6 100      6   0      0  13452      0                              0

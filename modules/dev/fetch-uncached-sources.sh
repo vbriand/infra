@@ -4,8 +4,10 @@
 # removes each build once the next ships), and evaluation alone never
 # notices, so a dead URL otherwise only shows when an Upgrade fails.
 # Exits non-zero, listing the failed downloads, when any source can't be
-# fetched. Run it with an empty store, as CI does: locally built outputs
-# are skipped.
+# fetched. A source whose servers only answered HTTP 429 (too many requests)
+# doesn't count as failed: it is listed apart, as rate limited and not
+# checked, with a GitHub warning annotation, and leaves the exit code at zero.
+# Run it with an empty store, as CI does: locally built outputs are skipped.
 root="$(git rev-parse --show-toplevel)"
 cd "$root"
 
@@ -35,16 +37,32 @@ jq -r -f "$FIXED_OUTPUTS_JQ" "$tmp/derivations.json" | sort >"$tmp/sources"
 echo "downloading $(wc -l <"$tmp/sources") uncached sources"
 
 failed=()
+rate_limited=()
 while IFS= read -r drv; do
   if ! nix build --no-link "$drv^*" 2>"$tmp/err"; then
-    failed+=("$drv")
     tail -n 5 "$tmp/err" >&2
+    # Without a log, as when a dependency failed, the download counts as failed.
+    nix log "$drv" >"$tmp/log" 2>/dev/null || true
+    if [ "$(download-failure "$tmp/log" "$tmp/err")" = rate-limited ]; then
+      rate_limited+=("$drv")
+    else
+      failed+=("$drv")
+    fi
   fi
 done <"$tmp/sources"
 
+if [ "${#rate_limited[@]}" -gt 0 ]; then
+  echo "these sources are rate limited (HTTP 429) and were not checked:" >&2
+  printf '  %s\n' "${rate_limited[@]}" >&2
+  printf '::warning::rate limited (HTTP 429), not checked: %s\n' "${rate_limited[@]}"
+fi
 if [ "${#failed[@]}" -gt 0 ]; then
   echo "these sources can't be downloaded:" >&2
   printf '  %s\n' "${failed[@]}" >&2
   exit 1
 fi
-echo "every uncached source downloads"
+if [ "${#rate_limited[@]}" -gt 0 ]; then
+  echo "every other uncached source downloads"
+else
+  echo "every uncached source downloads"
+fi
