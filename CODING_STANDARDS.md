@@ -22,6 +22,7 @@ Before writing or proposing a game's Steam config, read the pinned steam-config-
 - **Games are chosen per user and host**, in the user's games list (`modules/users/valou/games.nix`), wrapped in `whenSteam` so they only apply where Steam is present.
 - **GameMode is on by default**, from `steam.nix`. A game sets `gamemode = false;` only to opt out, and never lists `gamemoderun` itself.
 - **gamescope goes through `gamescopeWrapper`** (`modules/aspects/applications/gaming/gamescope.nix`): `output` is one of the Main display's modes, `render` (an absolute Render size) or `renderScale` (a Render scale of `output`) sets what the game draws at, and `flags` holds the rest.
+- **Get a `fetchzip` hash from the build**: set `hash = lib.fakeHash;` and copy the one Nix reports. A hash prefetched another way can name a path already in the store, which Nix then reuses without checking its layout.
 
 ## Naming
 
