@@ -2,9 +2,17 @@
 pre-commit:
   commands:
     # Formatting, evaluation of every host and home, and every sops manifest
-    # checked against the pinned secrets, on the staged tree only.
+    # checked against the pinned secrets, on the staged tree only. It skips only
+    # the prose no check reads, each top-level file by name: `*` also matches
+    # `/`, so "*.md" would skip the expected.md golden files under modules/.
     flake-check:
-      glob: "*.{nix,lock,sh,json,yml}"
+      exclude:
+        - "docs/*"
+        - CLAUDE.md
+        - CODING_STANDARDS.md
+        - GLOSSARY.md
+        - LICENSE
+        - README.md
       run: nix run .#check-staged
 
 commit-msg:

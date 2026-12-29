@@ -8,6 +8,8 @@ Before proposing a design (grilling, specs, tickets) or settling its settings, t
 
 `gh`, `nixfmt` and the other tools in `modules/dev.nix` are only on PATH inside the dev shell: run them as `nix develop --quiet -c <tool>`.
 
+Committing runs `nix flake check` on the staged tree: let the commit be the final full run, and build single checks (`nix build .#checks.x86_64-linux.<name>`) while working.
+
 valou's shell is fish: hand over multi-step commands as a script file with a bash shebang.
 
 Work on an issue in a new worktree, `~/Projects/infra-<issue number>`, on a branch whose name starts with the number (`chore/88-…`): `main` is protected, and valou's Checkout holds their uncommitted work.
@@ -18,7 +20,7 @@ An Upgrade builds valou's Checkout (`~/Projects/infra`) as checked out there. To
 
 ### Issue tracker
 
-Issues are tracked in GitHub Issues on vbriand/infra (via `gh`). See `docs/agents/issue-tracker.md`.
+Issues are tracked in GitHub Issues on vbriand/infra. Read one with `gh issue view <number> --json number,title,body,labels,comments`; for any other operation, see `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
