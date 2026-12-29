@@ -1,0 +1,20 @@
+this derivation will be built:
+  /nix/store/g6lyfzxsfzmi6d5grwczq2dw1cf667ad-dns-failure.tar.xz.drv
+building '/nix/store/g6lyfzxsfzmi6d5grwczq2dw1cf667ad-dns-failure.tar.xz.drv'...
+error: Cannot build '/nix/store/g6lyfzxsfzmi6d5grwczq2dw1cf667ad-dns-failure.tar.xz.drv'.
+       Reason: builder failed with exit code 1.
+       Output paths:
+         /nix/store/29rjgpfr4hx4yandx7249n422gv5a16h-dns-failure.tar.xz
+       Last 10 log lines:
+       >
+       > trying http://does-not-exist.invalid/x.tar.xz
+       > curl: (6) Could not resolve host: does-not-exist.invalid
+       > Warning: Problem : timeout. Retrying in 1 second. 3 retries left.
+       > curl: (6) Could not resolve host: does-not-exist.invalid
+       > Warning: Problem : timeout. Retrying in 2 seconds. 2 retries left.
+       > curl: (6) Could not resolve host: does-not-exist.invalid
+       > Warning: Problem : timeout. Retrying in 4 seconds. 1 retry left.
+       > curl: (6) Could not resolve host: does-not-exist.invalid
+       > error: cannot download dns-failure.tar.xz from any mirror
+       For full logs, run:
+         nix log /nix/store/g6lyfzxsfzmi6d5grwczq2dw1cf667ad-dns-failure.tar.xz.drv

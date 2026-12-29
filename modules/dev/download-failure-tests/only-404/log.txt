@@ -1,0 +1,20 @@
+
+trying http://127.0.0.1:8146/404/only-404.tar.xz
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+
+  0      0   0      0   0      0      0      0                              0
+curl: (22) The requested URL returned error: 404
+Warning: Problem (retrying all errors). Retrying in 1 second. 3 retries left.
+
+  0      0   0      0   0      0      0      0                              0
+curl: (22) The requested URL returned error: 404
+Warning: Problem (retrying all errors). Retrying in 2 seconds. 2 retries left.
+
+  0      0   0      0   0      0      0      0                              0
+curl: (22) The requested URL returned error: 404
+Warning: Problem (retrying all errors). Retrying in 4 seconds. 1 retry left.
+
+  0      0   0      0   0      0      0      0                              0
+curl: (22) The requested URL returned error: 404
+error: cannot download only-404.tar.xz from any mirror

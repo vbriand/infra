@@ -1,0 +1,35 @@
+this derivation will be built:
+  /nix/store/8bx1234a1bk0az9nvansbm7zrng09mij-mixed-404-429.tar.xz.drv
+building '/nix/store/8bx1234a1bk0az9nvansbm7zrng09mij-mixed-404-429.tar.xz.drv'...
+error: Cannot build '/nix/store/8bx1234a1bk0az9nvansbm7zrng09mij-mixed-404-429.tar.xz.drv'.
+       Reason: builder failed with exit code 1.
+       Output paths:
+         /nix/store/fw8dvw7gh027ny1q6vpyww5vhjvjbfch-mixed-404-429.tar.xz
+       Last 25 log lines:
+       > curl: (22) The requested URL returned error: 404
+       > Warning: Problem (retrying all errors). Retrying in 4 seconds. 1 retry left.
+       >
+       >   0      0   0      0   0      0      0      0                              0
+       > curl: (22) The requested URL returned error: 404
+       >
+       > trying http://127.0.0.1:8146/429/mixed-404-429.tar.xz
+       >   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+       >                                  Dload  Upload  Total   Spent   Left   Speed
+       >
+       >   0      0   0      0   0      0      0      0                              0
+       > curl: (22) The requested URL returned error: 429
+       > Warning: Problem : HTTP error. Retrying in 1 second. 3 retries left.
+       >
+       >   0      0   0      0   0      0      0      0                              0
+       > curl: (22) The requested URL returned error: 429
+       > Warning: Problem : HTTP error. Retrying in 2 seconds. 2 retries left.
+       >
+       >   0      0   0      0   0      0      0      0                              0
+       > curl: (22) The requested URL returned error: 429
+       > Warning: Problem : HTTP error. Retrying in 4 seconds. 1 retry left.
+       >
+       >   0      0   0      0   0      0      0      0                              0
+       > curl: (22) The requested URL returned error: 429
+       > error: cannot download mixed-404-429.tar.xz from any mirror
+       For full logs, run:
+         nix log /nix/store/8bx1234a1bk0az9nvansbm7zrng09mij-mixed-404-429.tar.xz.drv

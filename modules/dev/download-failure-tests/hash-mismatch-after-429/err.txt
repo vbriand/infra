@@ -1,0 +1,6 @@
+this derivation will be built:
+  /nix/store/78hdafmb7rip2b30y24psbpy3wxjrgig-hash-mismatch-after-429.tar.xz.drv
+building '/nix/store/78hdafmb7rip2b30y24psbpy3wxjrgig-hash-mismatch-after-429.tar.xz.drv'...
+error: hash mismatch in fixed-output derivation '/nix/store/78hdafmb7rip2b30y24psbpy3wxjrgig-hash-mismatch-after-429.tar.xz.drv':
+         specified: sha256-d1731e5395e8c7065f47fa8f8ed7dd14101ef21972A=
+            got:    sha256-WJG1tSLV3whtD/CxEPvZ0hu0/HFjrzTQgoai6Eb2vgM=
