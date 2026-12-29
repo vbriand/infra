@@ -12,13 +12,28 @@
 { tabproSLinux, ... }:
 {
   den.aspects.beauxbatons.nixos =
-    { lib, pkgs, ... }:
     {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    {
+      # Plasma does the automatic brightness, from the light sensor
+      # (light-sensor.nix). The daemon's own mode, on by default once that sensor
+      # exists, would take each level Plasma sets for a manual change, and its
+      # writes would fail: the unit can't write to intel_backlight. If a desktop
+      # without automatic brightness replaces Plasma (#126), set `auto = yes` and
+      # give the unit write access to intel_backlight and nothing else.
+      environment.etc."tabpro-s/brightness.conf".text = "auto = no\n";
+
       systemd.services.amoled-brightness = {
         description = "Brightness control for the AMOLED Main display";
         wantedBy = [ "graphical.target" ];
         # Starts from the level systemd restores, not the one the kernel boots with.
         after = [ "systemd-backlight@backlight:intel_backlight.service" ];
+        # The daemon reads its settings only when it starts.
+        restartTriggers = [ config.environment.etc."tabpro-s/brightness.conf".source ];
         environment.TABPRO_S_AMOLED_PROFILE = "${./amoled-profile.json}";
         serviceConfig = {
           ExecStart = "${lib.getExe pkgs.python3} ${tabproSLinux pkgs}/brightness/tabpro-s-brightness";
