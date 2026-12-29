@@ -1,6 +1,7 @@
 # maxfridbe's Linux support for the TabPro S, beauxbatons' model, which the
-# brightness and speaker services run scripts from. Those talk straight to the
-# hardware: review the diff of both before moving the pin.
+# brightness and speaker services run scripts from and the light sensor's kernel
+# module is built from. Those talk straight to the hardware: review the diff of
+# all three before moving the pin.
 {
   _module.args.tabproSLinux =
     pkgs:
