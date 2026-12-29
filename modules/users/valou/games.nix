@@ -21,6 +21,8 @@
       sulfur
       super-meat-boy
       the-count-lucanor
+      the-plucky-squire
+      wh40k-rogue-trader
     ]
   );
 }
