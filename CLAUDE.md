@@ -2,6 +2,8 @@
 
 This repo is built on den. Before writing or debugging aspects, read `docs/den-gotchas.md`, which covers the silent failures den's docs don't mention. Before using a den construct the neighbouring aspects don't (guards, policies, `provides`, schema, context arguments), also query den's docs with Context7 (`/denful/den`). Context7 may serve another den version's docs: when it disagrees with the code or lacks a feature, or before copying den code (helpers, generators), read the pinned version's docs under `$(nix flake archive --json | jq -r .inputs.den.path)/docs/src/content/docs/`. To check a refactor, run `nix run .#compare-builds -- <ref>`.
 
+Before debugging Steam or a Steam plugin on a host, or giving either a file to read, read `docs/steam-gotchas.md`: where their errors show, and what Steam's container hides.
+
 Before proposing a design (grilling, specs, tickets) or settling its settings, tests or names, read `CODING_STANDARDS.md`: its rules bind design choices, not only review.
 
 ## Dev shell

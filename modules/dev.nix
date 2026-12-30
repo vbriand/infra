@@ -5,7 +5,8 @@
 #                                        aspects naming no user, host or host mount point,
 #                                        + evaluation of every host and home, + every sops
 #                                        manifest and value checked against the pinned secrets,
-#                                        + every declared Steam plugin built and enabled
+#                                        + every declared Steam plugin built and enabled, and no
+#                                        secret where Steam can't read it (dev/steam.nix)
 #   nix run .#compare-builds -- <ref>    compare every host and home build, and the entities,
 #                                        against a git ref
 #   nix run .#compare-builds -- --each <base>
@@ -84,6 +85,9 @@ in
       homeConfigs = lib.mapAttrs (_: home: home.config) homes // hostHomes;
     in
     {
+      # The config of every home, those built inside a host included.
+      _module.args.homeConfigs = homeConfigs;
+
       formatter = pkgs.nixfmt-tree;
 
       checks = {
@@ -192,83 +196,6 @@ in
                 fi
               '') homeScripts
             )}
-            touch $out
-          '';
-
-        # Millennium matches its enabled list on the `name` in a Steam plugin's
-        # plugin.json, and leaves any other plugin off without an error. It loads the
-        # plugin from its built script. The `homes` check only evaluates, so building
-        # every declared plugin here also catches one a Lock update breaks.
-        steam-plugins =
-          let
-            pluginsOf =
-              homeConfig:
-              let
-                folder = "${lib.removePrefix "${homeConfig.home.homeDirectory}/" homeConfig.xdg.dataHome}/millennium/plugins/";
-              in
-              map
-                (file: {
-                  name = lib.removePrefix folder file.target;
-                  path = file.source;
-                })
-                (
-                  lib.filter (file: file.enable && lib.hasPrefix folder file.target) (
-                    lib.attrValues homeConfig.home.file
-                  )
-                );
-            steamHomes = lib.filterAttrs (
-              _: homeConfig: pluginsOf homeConfig != [ ] || homeConfig.xdg.configFile ? "millennium/config.json"
-            ) homeConfigs;
-          in
-          pkgs.runCommand "steam-plugins" { nativeBuildInputs = [ pkgs.jq ]; } ''
-            failed=
-            fail() {
-              echo "$1" >&2
-              failed=1
-            }
-
-            # check_home <home> <folder of its plugins> <Millennium's config file>
-            check_home() {
-              : > names
-              for plugin in "$2"/*; do
-                [ -e "$plugin" ] || continue
-                folder="$(basename "$plugin")"
-                if [ ! -f "$plugin/plugin.json" ]; then
-                  fail "$1: Steam plugin $folder has no plugin.json"
-                  continue
-                fi
-                name="$(jq -r .name "$plugin/plugin.json")"
-                echo "$name" >> names
-                if [ "$folder" != "$name" ]; then
-                  fail "$1: Steam plugin folder $folder differs from the name in its plugin.json, $name"
-                fi
-                if [ ! -s "$plugin/.millennium/Dist/index.js" ]; then
-                  fail "$1: Steam plugin $folder has no built script (.millennium/Dist/index.js)"
-                fi
-                # What Millennium's compiler leaves of a file it was told to embed
-                # but didn't find: the script then crashes when Steam starts.
-                if grep -qF '[].content' "$plugin"/.millennium/Dist/*.js; then
-                  fail "$1: Steam plugin $folder was built without a file it embeds, such as its CSS"
-                fi
-              done
-              sort -o names names
-              jq -r '.plugins.enabledPlugins // [] | .[]' "$3" | sort > enabled
-              while read -r name; do
-                fail "$1: the enabled list has $name, which is no declared Steam plugin's plugin.json name"
-              done < <(comm -13 names enabled)
-              while read -r name; do
-                fail "$1: Steam plugin $name isn't in the enabled list"
-              done < <(comm -23 names enabled)
-            }
-
-            ${lib.concatStrings (
-              lib.mapAttrsToList (name: homeConfig: ''
-                check_home ${lib.escapeShellArg name} \
-                  ${pkgs.linkFarm "steam-plugins-folder" (pluginsOf homeConfig)} \
-                  ${homeConfig.xdg.configFile."millennium/config.json".source}
-              '') steamHomes
-            )}
-            [ -z "$failed" ] || exit 1
             touch $out
           '';
 
