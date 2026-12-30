@@ -97,8 +97,6 @@
           storePosition = "achievements";
         };
 
-        # The file is read-only: changes made in EasyGrid's settings screen
-        # aren't saved.
         sops.templates = lib.mkIf (apiKeySecret != null) {
           "steam-easygrid/config.json" = {
             content = builtins.toJSON {
@@ -168,8 +166,34 @@
               app_page_button = true;
               icons_enabled = true;
             };
-            path = "${config.xdg.dataHome}/Steam/millennium/config/steam-easygrid/luthor112.steam-easygrid.config.json";
           };
+        };
+
+        # A copy, not the link sops-nix would make: Steam's container doesn't
+        # show the folder secrets are decrypted to. It puts the API key in the
+        # home unencrypted, as EasyGrid's own storage in Steam's browser does.
+        # EasyGrid reads the file only when that storage is empty, as on a new
+        # install, and writes its settings back to it.
+        systemd.user.services.steam-easygrid-config = lib.mkIf (apiKeySecret != null) {
+          Unit = {
+            Description = "Copy EasyGrid's config to where Steam's container can read it";
+            After = [ "sops-nix.service" ];
+          };
+          Service = {
+            Type = "oneshot";
+            ExecStart = toString (
+              pkgs.writeShellScript "steam-easygrid-config" ''
+                ${lib.getExe' pkgs.coreutils "install"} -D --mode=600 \
+                  ${lib.escapeShellArg config.sops.templates."steam-easygrid/config.json".path} \
+                  ${lib.escapeShellArg "${config.xdg.dataHome}/Steam/millennium/config/steam-easygrid/luthor112.steam-easygrid.config.json"}
+              ''
+            );
+          };
+          # An Upgrade restarts sops-nix, which then starts this again.
+          Install.WantedBy = [
+            "default.target"
+            "sops-nix.service"
+          ];
         };
       };
   };
