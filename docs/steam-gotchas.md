@@ -33,3 +33,18 @@ Compare its `.millennium/Dist/index.js` with the official release's before tryin
 ## A plugin's place in Steam moves between versions
 
 Read the README of the pinned version for where the plugin shows. Achievement Groups 2.2.0 has no tab: it replaces the achievements list opened from the Library, with a "Show Steam view" switch above it, and leaves the Store page alone.
+
+## Whether Steam's browser installed an extension
+
+A Steam extension declared in `programs.steam.extensions` is a file named `<id>.json` in `External Extensions/`, in the browser's profile (`~/.local/share/Steam/config/htmlcache/`). Tested on hogwarts in #156, with Chromium 126: after a restart of Steam, the browser downloads and enables what the files name, without a prompt. Deleting a file uninstalls its extension at the next restart, so dropping one from the list does too.
+
+What the browser made of the files is in the profile's preferences, written up to a few minutes late:
+
+```sh
+jq -r '.extensions.settings[] | select(.location != 5) | [.manifest.name, .manifest.version, .location, .state] | @tsv' \
+  ~/.local/share/Steam/config/htmlcache/Default/Preferences
+```
+
+`location` is 6 for an extension installed from a file and 1 for one installed by hand; a file takes over one installed by hand. 4, with no name, is the one Extendium loads for itself, and 5 is the browser's own. `state` 1 is enabled. An extension with a file and no entry wasn't installed.
+
+To test the mechanism, use an extension that isn't installed, so that only the file can explain it.
