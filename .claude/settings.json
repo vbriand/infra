@@ -23,6 +23,10 @@
           {
             "type": "command",
             "command": "case \"$PWD\" in *[!A-Za-z0-9._/-]*) echo \"This folder's path has a character that can break nix develop (#130). Before starting, move the worktree with: git worktree move <this folder> ~/Projects/infra-<issue number>\" ;; esac"
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/merged-worktrees.sh\""
           }
         ]
       }

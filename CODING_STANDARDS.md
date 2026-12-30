@@ -2,6 +2,8 @@
 
 Conventions to check in review. Formatting and evaluation are already enforced by `nix flake check` and the pre-commit hook, and commit messages (Conventional Commits, lines of at most 72 characters) by commitlint in the commit-msg hook and CI, so they're not listed here.
 
+A finding that no check covers something names the checks it read: list them with `nix eval .#checks.x86_64-linux --apply builtins.attrNames`, and read those the change could reach.
+
 ## Aspects
 
 - **Content a user adds to a host goes under `provides.<host>`** (or `provides.to-hosts`), not directly on the user. Hosts only receive it that way; see `docs/den-gotchas.md`. A host-wide need of an aspect the user also includes, such as fish as every user's shell or Syncthing's firewall ports, is the host's own: the host includes that aspect itself, through `host-base` when every host needs it. The `dropped-nixos-content` check fails when a host gets neither.
