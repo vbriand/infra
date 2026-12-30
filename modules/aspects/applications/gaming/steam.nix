@@ -24,7 +24,7 @@
     includes = with den.aspects; [
       applications.gaming.boilr
       applications.gaming.gamemode
-      applications.gaming.steamgriddb
+      applications.gaming.millennium
       secrets
     ];
 
@@ -44,7 +44,6 @@
       programs = {
         steam = {
           enable = true;
-          package = pkgs.steamWithMillennium;
           remotePlay.openFirewall = true; # Open ports in the firewall for Steam Remote Play
           dedicatedServer.openFirewall = true; # Open ports in the firewall for Source Dedicated Server
           localNetworkGameTransfers.openFirewall = true; # Open ports in the firewall for Steam Local Network Game Transfers
@@ -72,8 +71,6 @@
         ...
       }:
       let
-        # The key belongs to `steamgriddb`, which this aspect includes.
-        inherit (user.settings.applications.gaming.steamgriddb) apiKeySecret;
         inherit (user.settings.applications.gaming.steam) userIdSecret;
       in
       {
@@ -133,68 +130,6 @@
             );
           };
           Install.WantedBy = [ "default.target" ];
-        };
-
-        sops.templates = lib.mkIf (apiKeySecret != null) {
-          "steam-easygrid/config.json" = {
-            content = ''
-              {
-                  "api_key": "${config.sops.placeholder.${apiKeySecret}}",
-                  "display_name_fallback": true,
-                  "replace_custom_images": true,
-                  "appids_excluded_from_replacement": [],
-                  "prioritize_animated":  false,
-                  "expand_headers": "",
-                  "app_page_button": true,
-                  "grids_config": {
-                      "nsfw": "false",
-                      "humor": "any",
-                      "epilepsy": "any",
-                      "types": "static,animated",
-                      "mimes": "image/webp,image/png,image/jpeg",
-                      "styles": "alternate,blurred,white_logo,material,no_logo",
-                      "dimensions": "600x900,342x482,660x930,512x512,1024x1024"
-                  },
-                  "wide_grids_config": {
-                      "nsfw": "false",
-                      "humor": "any",
-                      "epilepsy": "any",
-                      "types": "static,animated",
-                      "mimes": "image/webp,image/png,image/jpeg",
-                      "styles": "alternate,blurred,white_logo,material,no_logo",
-                      "dimensions": "460x215,920x430,512x512,1024x1024"
-                  },
-                  "heroes_config": {
-                      "nsfw": "false",
-                      "humor": "any",
-                      "epilepsy": "any",
-                      "types": "static,animated",
-                      "mimes": "image/webp,image/png,image/jpeg",
-                      "styles": "alternate,blurred,material"
-                  },
-                  "logos_config": {
-                      "nsfw": "false",
-                      "humor": "any",
-                      "epilepsy": "any",
-                      "types": "static,animated",
-                      "mimes": "image/webp,image/png",
-                      "styles": "official,white,black,custom"
-                  },
-                  "icons_config": {
-                      "nsfw": "false",
-                      "humor": "any",
-                      "epilepsy": "any",
-                      "types": "static,animated",
-                      "mimes": "image/png,image/vnd.microsoft.icon",
-                      "styles": "official,custom"
-                  },
-                  "grids_width_mult": 5,
-                  "heroes_width_mult": 10,
-                  "logos_width_mult": 7
-              }
-            '';
-            path = "${config.xdg.dataHome}/millennium/plugins/steam-easygrid/config.json";
-          };
         };
       };
   };
