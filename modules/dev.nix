@@ -245,6 +245,11 @@ in
                 if [ ! -s "$plugin/.millennium/Dist/index.js" ]; then
                   fail "$1: Steam plugin $folder has no built script (.millennium/Dist/index.js)"
                 fi
+                # What Millennium's compiler leaves of a file it was told to embed
+                # but didn't find: the script then crashes when Steam starts.
+                if grep -qF '[].content' "$plugin"/.millennium/Dist/*.js; then
+                  fail "$1: Steam plugin $folder was built without a file it embeds, such as its CSS"
+                fi
               done
               sort -o names names
               jq -r '.plugins.enabledPlugins // [] | .[]' "$3" | sort > enabled

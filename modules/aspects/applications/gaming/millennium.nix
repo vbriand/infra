@@ -35,6 +35,26 @@
         # The key belongs to `steamgriddb`, which this aspect includes.
         inherit (user.settings.applications.gaming.steamgriddb) apiKeySecret;
 
+        # Upstream compiles these plugins' CSS to the build log instead of the
+        # file their script embeds, so the script crashes when Steam starts:
+        # Extendium's icon is missing, for one. Write the file, until upstream's
+        # build step changes.
+        withCss =
+          name: plugin:
+          plugin.overrideAttrs (
+            old:
+            let
+              compile = "rsass ./public/${name}.scss --style=compressed";
+            in
+            {
+              buildPhase =
+                if lib.hasInfix "${compile}\n" old.buildPhase then
+                  lib.replaceStrings [ compile ] [ "${compile} > ./public/${name}.css" ] old.buildPhase
+                else
+                  throw "nixos-millennium changed how ${plugin.pname} compiles its CSS: if it now writes ./public/${name}.css, drop `withCss` for it in modules/aspects/applications/gaming/millennium.nix";
+            }
+          );
+
         # Upstream doesn't package these two, so they are updated by hand. The
         # module names a plugin's folder and its entry in the enabled list after
         # `pname`, which must equal the `name` in its plugin.json: Millennium
@@ -62,8 +82,8 @@
         # The module owns Millennium's config file, with the update checks off. A
         # change made in Millennium's settings lasts until the next Upgrade.
         programs.steam.plugins = [
-          pkgs.millenniumPlugins.achievement-groups
-          pkgs.millenniumPlugins.extendium
+          (withCss "achievements" pkgs.millenniumPlugins.achievement-groups)
+          (withCss "extendium" pkgs.millenniumPlugins.extendium)
           pkgs.millenniumPlugins.non-steam-playtimes
           hltb-for-millennium
           steam-easygrid
