@@ -4,7 +4,8 @@
 #   nix flake check                      formatting, workflow lint, no executable file, shared
 #                                        aspects naming no user, host or host mount point,
 #                                        + evaluation of every host and home, + every sops
-#                                        manifest and value checked against the pinned secrets
+#                                        manifest and value checked against the pinned secrets,
+#                                        + every declared Steam plugin built and enabled
 #   nix run .#compare-builds -- <ref>    compare every host and home build, and the entities,
 #                                        against a git ref
 #   nix run .#compare-builds -- --each <base>
@@ -72,6 +73,15 @@ in
       nixosConfigs = lib.filterAttrs (_: nixos: nixos.pkgs.stdenv.hostPlatform.system == system) (
         inputs.self.nixosConfigurations or { }
       );
+      # A home built inside a host (ADR 0002) isn't in homeConfigurations,
+      # only in its host's home-manager.users, named here `<user>@<host>`.
+      hostHomes = lib.concatMapAttrs (
+        hostName: nixos:
+        lib.mapAttrs' (userName: homeConfig: lib.nameValuePair "${userName}@${hostName}" homeConfig) (
+          nixos.config.home-manager.users or { }
+        )
+      ) nixosConfigs;
+      homeConfigs = lib.mapAttrs (_: home: home.config) homes // hostHomes;
     in
     {
       formatter = pkgs.nixfmt-tree;
@@ -164,15 +174,6 @@ in
               nixos.config.system.build.sops-nix-manifest
               nixos.config.system.build.sops-nix-users-manifest
             ]) (lib.attrValues nixosConfigs);
-            # A home built inside a host (ADR 0002) isn't in homeConfigurations,
-            # only in its host's home-manager.users, named here `<user>@<host>`.
-            hostHomes = lib.concatMapAttrs (
-              hostName: nixos:
-              lib.mapAttrs' (userName: homeConfig: lib.nameValuePair "${userName}@${hostName}" homeConfig) (
-                nixos.config.home-manager.users or { }
-              )
-            ) nixosConfigs;
-            homeConfigs = lib.mapAttrs (_: home: home.config) homes // hostHomes;
             # The home manifest is only reachable through the script that installs it.
             # A home with no secret has neither, as sops-nix then installs nothing.
             homeScripts = lib.mapAttrs (
@@ -191,6 +192,78 @@ in
                 fi
               '') homeScripts
             )}
+            touch $out
+          '';
+
+        # Millennium matches its enabled list on the `name` in a Steam plugin's
+        # plugin.json, and leaves any other plugin off without an error. It loads the
+        # plugin from its built script. The `homes` check only evaluates, so building
+        # every declared plugin here also catches one a Lock update breaks.
+        steam-plugins =
+          let
+            pluginsOf =
+              homeConfig:
+              let
+                folder = "${lib.removePrefix "${homeConfig.home.homeDirectory}/" homeConfig.xdg.dataHome}/millennium/plugins/";
+              in
+              map
+                (file: {
+                  name = lib.removePrefix folder file.target;
+                  path = file.source;
+                })
+                (
+                  lib.filter (file: file.enable && lib.hasPrefix folder file.target) (
+                    lib.attrValues homeConfig.home.file
+                  )
+                );
+            steamHomes = lib.filterAttrs (
+              _: homeConfig: pluginsOf homeConfig != [ ] || homeConfig.xdg.configFile ? "millennium/config.json"
+            ) homeConfigs;
+          in
+          pkgs.runCommand "steam-plugins" { nativeBuildInputs = [ pkgs.jq ]; } ''
+            failed=
+            fail() {
+              echo "$1" >&2
+              failed=1
+            }
+
+            # check_home <home> <folder of its plugins> <Millennium's config file>
+            check_home() {
+              : > names
+              for plugin in "$2"/*; do
+                [ -e "$plugin" ] || continue
+                folder="$(basename "$plugin")"
+                if [ ! -f "$plugin/plugin.json" ]; then
+                  fail "$1: Steam plugin $folder has no plugin.json"
+                  continue
+                fi
+                name="$(jq -r .name "$plugin/plugin.json")"
+                echo "$name" >> names
+                if [ "$folder" != "$name" ]; then
+                  fail "$1: Steam plugin folder $folder differs from the name in its plugin.json, $name"
+                fi
+                if [ ! -s "$plugin/.millennium/Dist/index.js" ]; then
+                  fail "$1: Steam plugin $folder has no built script (.millennium/Dist/index.js)"
+                fi
+              done
+              sort -o names names
+              jq -r '.plugins.enabledPlugins // [] | .[]' "$3" | sort > enabled
+              while read -r name; do
+                fail "$1: the enabled list has $name, which is no declared Steam plugin's plugin.json name"
+              done < <(comm -13 names enabled)
+              while read -r name; do
+                fail "$1: Steam plugin $name isn't in the enabled list"
+              done < <(comm -23 names enabled)
+            }
+
+            ${lib.concatStrings (
+              lib.mapAttrsToList (name: homeConfig: ''
+                check_home ${lib.escapeShellArg name} \
+                  ${pkgs.linkFarm "steam-plugins-folder" (pluginsOf homeConfig)} \
+                  ${homeConfig.xdg.configFile."millennium/config.json".source}
+              '') steamHomes
+            )}
+            [ -z "$failed" ] || exit 1
             touch $out
           '';
 
