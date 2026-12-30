@@ -78,6 +78,10 @@ _Avoid_: Mods dir, mod cache, mod stash
 An add-on that Millennium loads into the Steam client.
 _Avoid_: Extension, addon, mod
 
+**Steam extension**:
+A Chrome extension that runs on the web pages Steam shows, such as the Store.
+_Avoid_: Plugin, addon
+
 ### Changes
 
 **Lock update**:

@@ -81,12 +81,26 @@
 
         # The module owns Millennium's config file, with the update checks off. A
         # change made in Millennium's settings lasts until the next Upgrade.
-        programs.steam.plugins = [
+        #
+        # `mkBefore`: declaring extensions makes the module add its own Extendium,
+        # and of two plugins with the same name it links the first.
+        programs.steam.plugins = lib.mkBefore [
           (withCss "achievements" pkgs.millenniumPlugins.achievement-groups)
           (withCss "extendium" pkgs.millenniumPlugins.extendium)
           pkgs.millenniumPlugins.non-steam-playtimes
           hltb-for-millennium
           steam-easygrid
+        ];
+
+        # Declares which Steam extensions to install, not their versions:
+        # Steam's browser downloads them from the Chrome Web Store when it starts.
+        programs.steam.extensions = [
+          "kdbmhfkmnlmbkgbabkdealhhbfhlmmon" # SteamDB
+          "dnhpnfgdlenaccegplpojghhmaamnnfp" # Augmented Steam
+          "ddkjiahejlhfcafbddmgiahcphecmpfh" # uBlock Origin Lite
+          "ngonfifpkpeefnhelnfdkficaiihklid" # ProtonDB for Steam
+          "cdjdnohbfomlobiemcceejdnobfgnpje" # CS2 Profile Stats
+          "hebdfnoheiibmkfobehgdbmilckpjjhl" # Steam Achievement Guide
         ];
 
         # HLTB keeps its settings in Millennium's config folder, and fills in its
