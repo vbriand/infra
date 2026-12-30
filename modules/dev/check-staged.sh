@@ -18,4 +18,9 @@ unset GIT_INDEX_FILE
 git worktree add --detach --quiet "$tmp/staged" "$staged"
 
 # abort-on-warn turns evaluation warnings (renamed or deprecated options) into errors.
-nix flake check --option abort-on-warn true "$tmp/staged"
+# A pass lists every check, over 100 lines, so only a failure prints its log.
+if ! nix flake check --option abort-on-warn true "$tmp/staged" >"$tmp/log" 2>&1; then
+  cat "$tmp/log" >&2
+  exit 1
+fi
+echo "all checks passed"
