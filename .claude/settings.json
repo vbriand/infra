@@ -1,4 +1,14 @@
 {
+  "env": {
+    "NIX_CONFIG": "warn-dirty = false",
+    "GIT_CONFIG_COUNT": "3",
+    "GIT_CONFIG_KEY_0": "url.https://github.com/.insteadOf",
+    "GIT_CONFIG_VALUE_0": "git@github.com:",
+    "GIT_CONFIG_KEY_1": "credential.https://github.com.helper",
+    "GIT_CONFIG_VALUE_1": "",
+    "GIT_CONFIG_KEY_2": "credential.https://github.com.helper",
+    "GIT_CONFIG_VALUE_2": "!nix develop --quiet -c gh auth git-credential"
+  },
   "permissions": {
     "allow": ["Bash(nix eval:*)"]
   },
